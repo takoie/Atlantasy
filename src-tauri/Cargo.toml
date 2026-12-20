@@ -1,6 +1,6 @@
 [package]
 name = "atlantasy"
-version = "2.0.4"
+version = "2.0.5"
 description = "Atlantasy Desktop App"
 authors = ["Stian Taknes"]
 edition = "2021"
