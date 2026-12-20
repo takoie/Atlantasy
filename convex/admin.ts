@@ -1,3 +1,4 @@
+import { defaultAvatar } from "./avatars";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAdmin, sanitizeSettings, hashPassword } from "./security";
@@ -413,6 +414,10 @@ export const wipeAllPreseededData = mutation({
     for (const ms of monthly) {
       await ctx.db.delete(ms._id);
     }
+    const monthlyAwards = await ctx.db.query("monthly_awards").collect();
+    for (const ma of monthlyAwards) {
+      await ctx.db.delete(ma._id);
+    }
 
     // 7. Slett alle runderesultater
     const roomScores = await ctx.db.query("room_gameweek_scores").collect();
@@ -670,7 +675,7 @@ export const createManualUser = mutation({
       fplEntryId: args.fplEntryId,
       fplTeamName: teamName,
       fplManagerName: managerName,
-      avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanUsername)}`,
+      avatar: defaultAvatar(cleanUsername),
       createdAt: Date.now(),
       lastActiveAt: Date.now(),
     });

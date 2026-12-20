@@ -1344,53 +1344,27 @@ export const getTeamProfile = query({
       }
     }
 
-    // 2. Månedens Manager & Enere (Topp 3 Pokaler)
-    const monthlyTrophies: Array<{
-      place: 1 | 2 | 3;
-      title: string;
-      category: "individual" | "room";
-      monthName: string;
-      score: number;
-      date?: number;
-    }> = [];
-
-    const allAnnouncements = await ctx.db.query("announcements").collect();
-    const monthWinners = allAnnouncements.filter(
-      (a) => a.type === "winner_celebration" || a.type === "individual_winner" || a.winnerType
+    // 2. Månedstrofeer (plass 1–3), delt ut når måneden var endelig (monthlyAwards.ts)
+    const awards = await ctx.db
+      .query("monthly_awards")
+      .withIndex("by_entryId", (q) => q.eq("entryId", args.entryId))
+      .take(100);
+    const monthlyTrophies = await Promise.all(
+      awards.map(async (a) => {
+        const name = a.category === "room" ? "Månedens rom" : "Månedens manager";
+        const [year, month] = a.monthKey.split("-").map(Number);
+        return {
+          place: a.place,
+          title: a.place === 1 ? name : `${a.place === 2 ? "Sølv" : "Bronse"} – ${name}`,
+          category: a.category,
+          monthName: a.monthName,
+          roomName: a.roomId ? (await ctx.db.get("rooms", a.roomId))?.name : undefined,
+          score: a.score,
+          // Siste dag i måneden trofeet gjelder, så trofeene sorteres riktig i tid.
+          date: Date.UTC(year, month, 0, 12),
+        };
+      })
     );
-
-    for (const mw of monthWinners) {
-      const isInd = mw.winnerType === "individual" || mw.type === "individual_winner";
-      const isRoomWin = mw.winnerType === "room" || mw.type === "winner_celebration";
-
-      if (
-        isInd &&
-        mw.winnerName &&
-        (mw.winnerName.toLowerCase() === managerName.toLowerCase() ||
-          (mw.winnerTeamName && mw.winnerTeamName.toLowerCase() === teamName.toLowerCase()) ||
-          (user && mw.winnerName.toLowerCase() === user.username.toLowerCase()))
-      ) {
-        monthlyTrophies.push({
-          place: 1,
-          title: `Månedsvinner (${mw.monthName || "Måned"})`,
-          category: "individual",
-          monthName: mw.monthName || "Måned",
-          score: mw.winningScore || 0,
-          date: mw.createdAt,
-        });
-      }
-
-      if (isRoomWin && team?.roomId && mw.winningRoomId === team.roomId) {
-        monthlyTrophies.push({
-          place: 1,
-          title: `Beste rom (${mw.monthName || "Måned"})`,
-          category: "room",
-          monthName: mw.monthName || "Måned",
-          score: mw.winningScore || 0,
-          date: mw.createdAt,
-        });
-      }
-    }
 
     // Standard tilgjengelige chips for enhver FPL manager
     const chips = [

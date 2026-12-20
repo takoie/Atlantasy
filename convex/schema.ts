@@ -127,6 +127,22 @@ export default defineSchema({
     isCompleted: v.boolean(),
   }).index("by_monthKey", ["monthKey"]),
 
+  // Månedstrofeer (plass 1–3), én rad per mottaker. Deles ut én gang når månedens siste
+  // runde er endelig (monthlyAwards.ts). Romtrofeer lagres på dem som var i rommet da, så de
+  // følger manageren og ikke dem som flytter inn senere.
+  monthly_awards: defineTable({
+    monthKey: v.string(),          // "YYYY-MM"
+    monthName: v.string(),
+    category: v.union(v.literal("individual"), v.literal("room")),
+    place: v.union(v.literal(1), v.literal(2), v.literal(3)),
+    entryId: v.number(),           // mottakeren
+    roomId: v.optional(v.id("rooms")), // kun for category "room"
+    score: v.number(),
+    awardedAt: v.number(),
+  })
+    .index("by_entryId", ["entryId"])
+    .index("by_monthKey", ["monthKey"]),
+
   // Tidsbegrensede invitasjonskoder
   invite_codes: defineTable({
     code: v.string(),              // F.eks. "ATLANTIS-2026"

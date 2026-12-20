@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fallbackAvatar } from "$lib/siteUrl";
   import {
     Newspaper,
     Plus,
@@ -625,7 +626,7 @@
               <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-[#AEB9CC]">
                 <div class="flex items-center gap-2 truncate">
                   <img
-                    src={article.authorAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${article.authorName}`}
+                    src={article.authorAvatar || fallbackAvatar(article.authorName)}
                     alt="Avatar"
                     class="w-5 h-5 rounded-full bg-black/20 border border-white/10 object-cover"
                   />
@@ -789,7 +790,7 @@
         <div class="flex items-center justify-between pb-4 border-b border-white/10 text-xs text-[#AEB9CC]">
           <div class="flex items-center gap-2.5">
             <img
-              src={selectedArticle.authorAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${selectedArticle.authorName}`}
+              src={selectedArticle.authorAvatar || fallbackAvatar(selectedArticle.authorName)}
               alt="Avatar"
               class="w-8 h-8 rounded-full bg-black/20 border border-white/10 object-cover"
             />

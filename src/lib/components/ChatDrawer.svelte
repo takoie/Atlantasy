@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fallbackAvatar } from "$lib/siteUrl";
   import {
     Send,
     MessageSquare,
@@ -515,7 +516,7 @@
     <div class="relative shrink-0 mt-0.5">
       <img
         src={msg.senderAvatar ||
-          `https://api.dicebear.com/7.x/bottts/svg?seed=${msg.senderName}`}
+          fallbackAvatar(msg.senderName)}
         alt="Avatar"
         class={`rounded-xl bg-black/20 border object-cover transition-all duration-200 ${
           isDrawer ? "w-7 h-7" : "w-8 h-8"

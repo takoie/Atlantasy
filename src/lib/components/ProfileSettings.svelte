@@ -5,6 +5,7 @@
   import type { FunctionReturnType } from "convex/server";
   import { formatConvexError } from "$lib/utils/formatError";
   import { untrack } from "svelte";
+  import { CLUB_GROUPS, ICON_GROUPS, type PresetGroup } from "$lib/avatarPresets";
 
   type Profile = NonNullable<FunctionReturnType<typeof api.rooms.getTeamProfile>>;
   let { profile, preview }: { profile: Profile; preview: boolean } = $props();
@@ -26,40 +27,6 @@
     editErrorMessage = "";
     editSuccessMessage = "";
   }
-  // Premier League Logo Presets (2026/2027-sesongens 20 lag)
-  const plClubPresets = [
-    { name: "Arsenal", url: "https://resources.premierleague.com/premierleague/badges/70/t3.png" },
-    { name: "Aston Villa", url: "https://resources.premierleague.com/premierleague/badges/70/t7.png" },
-    { name: "Bournemouth", url: "https://resources.premierleague.com/premierleague/badges/70/t91.png" },
-    { name: "Brentford", url: "https://resources.premierleague.com/premierleague/badges/70/t94.png" },
-    { name: "Brighton & Hove Albion", url: "https://resources.premierleague.com/premierleague/badges/70/t36.png" },
-    { name: "Chelsea", url: "https://resources.premierleague.com/premierleague/badges/70/t8.png" },
-    { name: "Coventry City", url: "https://resources.premierleague.com/premierleague/badges/70/t9.png" },
-    { name: "Crystal Palace", url: "https://resources.premierleague.com/premierleague/badges/70/t31.png" },
-    { name: "Everton", url: "https://resources.premierleague.com/premierleague/badges/70/t11.png" },
-    { name: "Fulham", url: "https://resources.premierleague.com/premierleague/badges/70/t54.png" },
-    { name: "Hull City", url: "https://resources.premierleague.com/premierleague/badges/70/t88.png" },
-    { name: "Ipswich Town", url: "https://resources.premierleague.com/premierleague/badges/70/t40.png" },
-    { name: "Leeds United", url: "https://resources.premierleague.com/premierleague/badges/70/t2.png" },
-    { name: "Liverpool", url: "https://resources.premierleague.com/premierleague/badges/70/t14.png" },
-    { name: "Manchester City", url: "https://resources.premierleague.com/premierleague/badges/70/t43.png" },
-    { name: "Manchester United", url: "https://resources.premierleague.com/premierleague/badges/70/t1.png" },
-    { name: "Newcastle United", url: "https://resources.premierleague.com/premierleague/badges/70/t4.png" },
-    { name: "Nottingham Forest", url: "https://resources.premierleague.com/premierleague/badges/70/t17.png" },
-    { name: "Sunderland", url: "https://resources.premierleague.com/premierleague/badges/70/t56.png" },
-    { name: "Tottenham Hotspur", url: "https://resources.premierleague.com/premierleague/badges/70/t6.png" },
-  ];
-
-  // Fotball & Sport Avatar Presets
-  const footballIconPresets = [
-    { name: "Mester", url: "https://api.dicebear.com/7.x/fun-emoji/svg?seed=Champion" },
-    { name: "Captain", url: "https://api.dicebear.com/7.x/fun-emoji/svg?seed=Captain" },
-    { name: "Keeper", url: "https://api.dicebear.com/7.x/bottts/svg?seed=Goalkeeper" },
-    { name: "Taktiker", url: "https://api.dicebear.com/7.x/bottts/svg?seed=Tactician" },
-    { name: "Dommer", url: "https://api.dicebear.com/7.x/fun-emoji/svg?seed=Referee" },
-    { name: "Gullsko", url: "https://api.dicebear.com/7.x/identicon/svg?seed=GoldenBoot" },
-  ];
-
   async function handleSaveProfile() {
     if (preview || !profile.user?._id) return;
     if (!editUsername.trim()) {
@@ -137,6 +104,20 @@
 
 </script>
 
+{#snippet section(title:string,groups:PresetGroup[])}
+  <section class:clubs={groups===CLUB_GROUPS} class:figures={groups===ICON_GROUPS}>
+    <h3>{title}</h3>
+    {#each groups as group}
+      <h4>{group.name}</h4>
+      <div class="gallery">
+        {#each group.items as item}
+          <button aria-pressed={item.url===editAvatar} title={item.name} onclick={()=>editAvatar=item.url}><img src={item.preview??item.url} alt={item.name} loading="lazy"/></button>
+        {/each}
+      </div>
+    {/each}
+  </section>
+{/snippet}
+
 {#if preview}<p class="notice">Forhåndsvisning · Du kan prøve navn og avatar her. Endringer lagres bare i appen.</p>{/if}
 <fieldset disabled={isSavingProfile || isUploadingImage}>
   <div class="account-info">
@@ -153,18 +134,8 @@
     <small>Maks 5 MB. Opplastede bilder blir synlige i ligaen med én gang.</small>
   </div>
   <div>
-    <h3>Klubbmerker</h3>
-    <div class="gallery">
-      {#each plClubPresets as item}
-        <button aria-pressed={item.url===editAvatar} title={item.name} onclick={()=>editAvatar=item.url}><img src={item.url} alt={item.name}/></button>
-      {/each}
-    </div>
-    <h3>Fotballfigurer</h3>
-    <div class="gallery">
-      {#each footballIconPresets as item}
-        <button aria-pressed={item.url===editAvatar} title={item.name} onclick={()=>editAvatar=item.url}><img src={item.url} alt={item.name}/></button>
-      {/each}
-    </div>
+    {@render section("Klubbmerker",CLUB_GROUPS)}
+    {@render section("Figurer",ICON_GROUPS)}
   </div>
   <footer>
     {#if editErrorMessage}<p role="alert"><AlertCircle size={16}/>{editErrorMessage}</p>
@@ -177,6 +148,9 @@
 <style>
   fieldset{min-width:0;display:grid;grid-template-columns:minmax(215px,30%) 1fr;gap:24px 5%;padding:20px 0;font-size:13px}
   h3,label{display:block;margin-bottom:10px;font-weight:700}
+  section+section{border-top:1px solid var(--hairline);margin-top:24px;padding-top:20px}
+  h3{font-size:15px;margin-bottom:12px}
+  h4{font-size:12px;font-weight:650;color:var(--muted);margin-bottom:8px}
   .portrait{display:grid;place-items:center;background:var(--wash);border-radius:24px;width:84px;height:84px;margin-bottom:20px;color:var(--link)}
   .portrait img{width:68px;height:68px;object-fit:contain}
   input[type=text]{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--edge);background:var(--inset-bg)}
@@ -186,9 +160,19 @@
   .upload{width:100%;margin:16px 0 8px}
   small,.notice{color:var(--muted);font-size:12px}
   .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(47px,1fr));gap:7px;margin-bottom:16px}
-  .gallery button{padding:8px}
-  .gallery img{width:29px;height:29px;object-fit:contain}
+  .gallery button{padding:7px}
+  .gallery img{width:32px;height:32px;object-fit:contain}
   .gallery [aria-pressed=true]{background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
+  /* Lyse fliser, ellers forsvinner mørke merker (Swansea, QPR, Bolton) i de mørke temaene. */
+  .clubs .gallery button{background:#dde6ec}
+  .clubs .gallery button:hover{background:#fff}
+  .clubs .gallery [aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px var(--accent)}
+  .figures .gallery{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px}
+  .figures .gallery button{padding:0;aspect-ratio:1;background:none;border-radius:23%;transition:transform .15s}
+  .figures .gallery img{width:100%;height:100%}
+  .figures .gallery button:hover{transform:translateY(-3px) scale(1.04)}
+  .figures .gallery [aria-pressed=true]{box-shadow:0 0 0 2px var(--app-bg),0 0 0 5px var(--accent)}
+  @media(prefers-reduced-motion:reduce){.figures .gallery button{transition:none}.figures .gallery button:hover{transform:none}}
   footer{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}
   footer p{margin-right:auto;color:var(--link)}
   [role=alert]{color:var(--negative)}

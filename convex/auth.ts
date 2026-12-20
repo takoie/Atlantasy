@@ -1,3 +1,4 @@
+import { defaultAvatar } from "./avatars";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import {
@@ -224,7 +225,7 @@ export const loginOrRegister = mutation({
       fplManagerName: existingTeam?.managerName ?? (args.fplManagerName?.trim() || cleanUsername),
       roomId: assignedRoomId,
       role: userRole,
-      avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanUsername)}`,
+      avatar: defaultAvatar(cleanUsername),
       createdAt: Date.now(),
       lastActiveAt: Date.now(),
     });
@@ -322,7 +323,7 @@ export const registerWithInvite = mutation({
       fplManagerName: args.fplManagerName?.trim(),
       roomId: assignedRoomId,
       role,
-      avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(args.username)}`,
+      avatar: defaultAvatar(args.username),
       createdAt: Date.now(),
     });
 

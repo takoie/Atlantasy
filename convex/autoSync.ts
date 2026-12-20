@@ -121,6 +121,15 @@ export const tick = internalAction({
           } catch (err: any) {
             console.warn("Cup-beregning feilet:", err?.message ?? err);
           }
+          // Avslutter runden en måned, deles månedstrofeene ut nå.
+          try {
+            const awards = await ctx.runMutation(internal.monthlyAwards.awardForGameweek, {
+              gw: current.id,
+            });
+            if (awards > 0) console.log(`Månedstrofeer etter GW ${current.id}: ${awards} delt ut.`);
+          } catch (err: any) {
+            console.warn("Utdeling av månedstrofeer feilet:", err?.message ?? err);
+          }
         }
       } else if (decision.kind === "done") {
         await ctx.runMutation(internal.autoSync.saveState, { wakeAt: sleepUntilNextRound });

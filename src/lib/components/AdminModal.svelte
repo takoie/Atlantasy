@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fallbackAvatar } from "$lib/siteUrl";
   import {
     X,
     Settings,
@@ -2384,7 +2385,7 @@
                   <div class="flex items-center gap-3">
                     <img
                       src={winnersStatus.activeRoundWinner.userAvatar ||
-                        `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(winnersStatus.activeRoundWinner.managerName)}`}
+                        fallbackAvatar(winnersStatus.activeRoundWinner.managerName)}
                       alt="Avatar"
                       class="w-12 h-12 rounded-xl bg-white/[0.04] border-2 border-[#F59E0B] object-cover shrink-0"
                     />
@@ -2940,8 +2941,7 @@
                   <div class="flex items-center gap-3 min-w-0">
                     <img
                       src={u.avatar ||
-                        "https://api.dicebear.com/7.x/bottts/svg?seed=" +
-                          u.username}
+                        fallbackAvatar(u.username)}
                       alt=""
                       class="w-8 h-8 rounded-full bg-black/20 shrink-0"
                     />
