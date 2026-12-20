@@ -4,11 +4,17 @@
     {id:"green", name:"Grønn", color:"#88df91"},
     {id:"blue", name:"Blå", color:"#77baff"},
     {id:"light", name:"Lys", color:"#fff"}
-  ];
+  ] as const;
+  export type Theme = typeof choices[number]["id"];
   const key = "atlantasy.palette";
-  function readTheme() {
+  function readTheme(): Theme {
     try { return choices.find(c=>c.id===localStorage.getItem(key))?.id ?? "green"; }
     catch { return "green"; }
+  }
+  // Lokal kopi, så riktig tema vises før profilen er hentet. Valget på brukeren gjelder.
+  function applyTheme(id: Theme) {
+    document.documentElement.dataset.palette = id;
+    try { localStorage.setItem(key,id); } catch { /* Tilgjengelig i denne økten. */ }
   }
   document.documentElement.dataset.palette = readTheme();
 </script>
@@ -16,14 +22,19 @@
   import {Sun, Check, Palette, Shield, ArrowDownToLine, RefreshCw, X} from "lucide-svelte";
   import {version} from "../../../package.json";
 
-  let {onSync, isSyncing = false, onAdmin, onCheckForUpdates}: {
+  let {onSync, isSyncing = false, onAdmin, onCheckForUpdates, theme, onThemeChange}: {
     onSync?: ()=>void;
     isSyncing?: boolean;
     onAdmin?: ()=>void;
     onCheckForUpdates?: ()=>void;
+    theme?: Theme;
+    onThemeChange?: (theme: Theme)=>void;
   } = $props();
 
-  let selected = $state(document.documentElement.dataset.palette);
+  let selected = $state(readTheme());
+  $effect(() => {
+    if (theme) applyTheme(selected = theme);
+  });
   let choosing = $state(false);
   let trigger: HTMLButtonElement;
 
@@ -32,9 +43,9 @@
     trigger.focus({preventScroll:true});
   }
 
-  function choose(id:string) {
-    document.documentElement.dataset.palette = selected = id;
-    try { localStorage.setItem(key,id); } catch { /* Tilgjengelig i denne økten. */ }
+  function choose(id: Theme) {
+    applyTheme(selected = id);
+    onThemeChange?.(id);
     closeThemes();
   }
 </script>

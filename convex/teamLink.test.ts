@@ -101,3 +101,22 @@ it("uses the selected month for both rankings and league facts", async () => {
   expect(stats.benchNightmares[0].benchPoints).toBe(3);
   expect(stats.gameweeksInWindow).toEqual([1]);
 });
+
+it("remembers preferences per user and changes only the given ones", async () => {
+  const { t, register } = await setup();
+  const { userId } = await t.mutation(api.auth.loginOrRegister, register);
+  const per = await t.mutation(api.auth.loginOrRegister, { ...register, username: "Per" });
+  const get = async (id: typeof userId) =>
+    (await t.query(api.auth.listUsers)).find((u) => u._id === id);
+
+  await t.mutation(api.auth.savePreferences, { userId, theme: "light" });
+  await t.mutation(api.auth.savePreferences, { userId, favoriteEntryId: 42 });
+  await t.mutation(api.auth.savePreferences, { userId, compactMenu: true });
+  await t.mutation(api.auth.loginOrRegister, credentials);
+  expect(await get(userId)).toMatchObject({ theme: "light", favoriteEntryId: 42, compactMenu: true });
+
+  await t.mutation(api.auth.savePreferences, { userId, favoriteEntryId: null });
+  expect(await get(userId)).toMatchObject({ theme: "light", compactMenu: true });
+  expect((await get(userId))?.favoriteEntryId).toBeUndefined();
+  expect((await get(per.userId))?.theme).toBeUndefined();
+});

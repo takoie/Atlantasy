@@ -1,6 +1,7 @@
 import { defaultAvatar } from "./avatars";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { themeValidator } from "./schema";
 import {
   hashPassword,
   verifyPassword,
@@ -422,6 +423,26 @@ export const updateUserProfile = mutation({
     await ctx.db.patch(args.userId, patch);
     const updated = await ctx.db.get(args.userId);
     return sanitizeUser(updated);
+  },
+});
+
+/**
+ * Lagrer brukerens egne valg i appen. Felter som utelates, beholdes.
+ */
+export const savePreferences = mutation({
+  args: {
+    userId: v.id("users"),
+    theme: v.optional(themeValidator),
+    favoriteEntryId: v.optional(v.union(v.number(), v.null())), // null fjerner favoritten
+    compactMenu: v.optional(v.boolean()),
+  },
+  handler: async (ctx, { userId, favoriteEntryId, ...rest }) => {
+    const user = await requireUser(ctx, userId);
+    await ctx.db.patch("users", user._id, {
+      ...rest,
+      ...(favoriteEntryId !== undefined && { favoriteEntryId: favoriteEntryId ?? undefined }),
+    });
+    return null;
   },
 });
 

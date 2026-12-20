@@ -44,11 +44,9 @@
   });
 
   // Reaktiv State med Svelte 5 Runes
-  let favorite = $state<number|null>(null);
   let activeView = $state("leaderboard"); // "leaderboard" | "wall_of_fame" | "news"
   let workspaceBody=$state<HTMLDivElement>()
   $effect(()=>{void activeView; if(workspaceBody)workspaceBody.scrollTop=0})
-  let compact=$state(false)
   let profileId=$state<number|null>(null)
   let revision=$state(0)
   const headings:Record<string,string>={leaderboard:'Ligaoversikt',cup:'Cup',fixtures:'Fixtures',profile:'Spillerprofil',insights:'Ligainnsikt',players:'Spilleranalyse',prices:'Priser'}
@@ -83,6 +81,7 @@
   const registerMutation = useMutation(api.auth.registerWithInvite);
   const loginOrRegisterMutation = useMutation(api.auth.loginOrRegister);
   const validateStep1Mutation = useMutation(api.auth.validateRegistrationStep1);
+  const savePreferencesMutation = useMutation(api.auth.savePreferences);
   const claimMyFplTeamMutation = useMutation(api.auth.claimMyFplTeam);
   const adminLinkUserTeamMutation = useMutation(api.admin.adminLinkUserTeam);
   const setUserRoleMutation = useMutation(api.auth.setUserRole);
@@ -138,6 +137,15 @@
     activeUserId ? (users.find((u) => u._id === activeUserId) || null) : null
   );
 
+  // Brukerens egne valg ligger på brukeren i Convex, så de huskes til neste gang.
+  let favorite = $derived(currentUser?.favoriteEntryId ?? null);
+  let compact = $derived(currentUser?.compactMenu ?? false);
+  function savePreferences(prefs: Omit<Parameters<typeof savePreferencesMutation.mutate>[0], "userId">) {
+    if (!currentUser) return;
+    savePreferencesMutation.mutate({ userId: currentUser._id, ...prefs })
+      .catch((err) => console.error("Kunne ikke lagre valget:", err));
+  }
+
   // Chat Query reaktiv på aktivt rom
   let activeRoomId = $derived(
     selectedRoomId || (currentUser?.roomId ?? rooms[0]?._id)
@@ -192,7 +200,6 @@
   function handleLogout() {
     activeUserId = null;
     profileId=null;
-    favorite = null;
     activeSort = "month";
     selectedMonthKey = null;
     activeView = "leaderboard";
@@ -336,7 +343,7 @@
   <!-- Hovedlayout med Venstremeny (Sidebar) og Dedikerte Sider -->
 
     <!-- Venstremeny (Sidebar) -->
-    <Sidebar bind:compact
+    <Sidebar bind:compact={() => compact, (value) => savePreferences({ compactMenu: value })}
       {activeView}
       {cupBadge}
       onSync={handleRefreshFpl}
@@ -357,6 +364,7 @@
       }}
       onOpenClaimTeam={() => (isClaimTeamModalOpen = true)}
       onCheckForUpdates={() => updateToast?.checkForUpdates(true)}
+      onThemeChange={(theme) => savePreferences({ theme })}
     />
 
     <!-- Hovedinnholdsområde for valgt modul/side -->
@@ -395,7 +403,7 @@
       {:else if activeView==="profile"}
         {#if viewed}
           <SquadView {currentUser} team={viewed} list={profiles.data??[]} history={ranks.data?.rankGraph?.find(r=>r.entryId===viewed?.entryId)?.points??[]}
-            gw={settings?.currentGameweek??1} deduct={settings?.deductTransferHits??true} {revision} bind:favorite onTeam={handleOpenProfile}/>
+            gw={settings?.currentGameweek??1} deduct={settings?.deductTransferHits??true} {revision} bind:favorite={() => favorite, (entryId) => savePreferences({ favoriteEntryId: entryId ?? null })} onTeam={handleOpenProfile}/>
         {:else}
           <p>{profiles.isLoading?'Henter lag …':'Ingen lag tilgjengelig.'}</p>
         {/if}

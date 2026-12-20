@@ -1,6 +1,8 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+export const themeValidator = v.union(v.literal("green"), v.literal("blue"), v.literal("light"));
+
 export default defineSchema({
 // Brukere og tilknyttede profiler (Enkel pålogging med brukernavn + passord, epost er valgfri)
 // Convex Schema v2.1 (inkludert Cup & Sluttspill)
@@ -16,6 +18,9 @@ export default defineSchema({
     roomId: v.optional(v.id("rooms")),
     role: v.string(), // "admin" | "user"
     avatar: v.optional(v.string()),
+    theme: v.optional(themeValidator), // Valgt fargetema, følger brukeren mellom økter og maskiner
+    favoriteEntryId: v.optional(v.number()), // Laget brukeren har markert med stjerne
+    compactMenu: v.optional(v.boolean()),    // Sammentrukket sidemeny
     createdAt: v.number(),
     lastActiveAt: v.optional(v.number()),
   })

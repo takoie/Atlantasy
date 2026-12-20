@@ -1,5 +1,5 @@
 <script lang="ts">
-  import SidebarTools from "$lib/components/SidebarTools.svelte";
+  import SidebarTools, {type Theme} from "$lib/components/SidebarTools.svelte";
   import {
     ChartNoAxesColumn, UserRound, CalendarDays,
     Sparkles, PanelLeftClose, PanelLeftOpen,
@@ -26,6 +26,7 @@
     onOpenAdmin = () => {},
     onOpenClaimTeam = () => {},
     onCheckForUpdates = () => {},
+    onThemeChange = () => {},
   }: {
     compact?: boolean;
     activeView?: string;
@@ -40,6 +41,7 @@
     onOpenAdmin?: () => void;
     onOpenClaimTeam?: () => void;
     onCheckForUpdates?: () => void;
+    onThemeChange?: (theme: Theme) => void;
   } = $props();
 
   const menu=[
@@ -68,7 +70,7 @@
     {#if currentUser && !currentUser.fplEntryId}
       <button onclick={onOpenClaimTeam} title="Koble FPL-lag"><Shirt size={17}/><span>Koble FPL-lag</span></button>
     {/if}
-    <SidebarTools {onSync} {isSyncing} onAdmin={currentUser?.role==="admin"?onOpenAdmin:undefined} {onCheckForUpdates}/>
+    <SidebarTools {onSync} {isSyncing} onAdmin={currentUser?.role==="admin"?onOpenAdmin:undefined} {onCheckForUpdates} theme={currentUser?.theme} {onThemeChange}/>
   </div>
 </aside>
 <style>
