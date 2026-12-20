@@ -26,6 +26,21 @@ fn advance_startup(app: &tauri::AppHandle, flag: u8) {
     }
 }
 
+/// Windows 11 tegner en tynn, lys kant rundt alle vinduer. Den slås av her, så appen går
+/// helt ut til kanten. Eldre Windows-versjoner kjenner ikke valget og ignorerer det.
+#[cfg(target_os = "windows")]
+fn hide_window_border(window: &tauri::WebviewWindow) {
+    #[link(name = "dwmapi")]
+    extern "system" {
+        fn DwmSetWindowAttribute(hwnd: *mut std::ffi::c_void, attribute: u32, value: *const u32, size: u32) -> i32;
+    }
+    const DWMWA_BORDER_COLOR: u32 = 34;
+    const DWMWA_COLOR_NONE: u32 = 0xFFFF_FFFE;
+    if let Ok(hwnd) = window.hwnd() {
+        unsafe { DwmSetWindowAttribute(hwnd.0 as _, DWMWA_BORDER_COLOR, &DWMWA_COLOR_NONE, 4) };
+    }
+}
+
 #[tauri::command]
 fn startup_ready(window: tauri::WebviewWindow) {
     let flag = match window.label() {
@@ -122,6 +137,10 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
+            #[cfg(target_os = "windows")]
+            for window in app.webview_windows().values() {
+                hide_window_border(window);
+            }
             if let Some(window) = app.get_webview_window("main") {
                 if let Ok(Some(monitor)) = window.current_monitor() {
                     let scale_factor = monitor.scale_factor();

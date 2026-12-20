@@ -10,9 +10,8 @@ Før en ny versjon bygges, sørg for at følgende filer er oppdatert med det nye
 1. **`package.json`**: `"version": "0.6.0"`
 2. **`src-tauri/tauri.conf.json`**: `"version": "0.6.0"`
 3. **`src-tauri/Cargo.toml`**: `version = "0.6.0"`
-4. **`src/lib/components/Sidebar.svelte`**: `<span class="font-mono text-white/80">v0.6.0</span>`
-5. **`src/App.svelte`**: `<UpdateModal currentVersion="0.6.0" />`
-6. **`src/lib/components/UpdateModal.svelte`**: `currentVersion = "0.6.0"`
+
+Versjonen som vises i appen, leses fra `package.json`. Skriv endringsloggen i `--notes` som korte punkter (`- Nytt …`): appen viser dem i oppdateringskortet.
 
 ---
 

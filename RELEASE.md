@@ -11,9 +11,8 @@ Når du skal lage en ny versjon (f.eks. `0.6.0`), oppdater versjonen i følgende
 - `package.json` (`"version": "0.6.0"`)
 - `src-tauri/tauri.conf.json` (`"version": "0.6.0"`)
 - `src-tauri/Cargo.toml` (`version = "0.6.0"`)
-- `src/lib/components/Sidebar.svelte` (v0.6.0 badge)
-- `src/App.svelte` (`currentVersion="0.6.0"`)
-- `src/lib/components/UpdateModal.svelte` (`currentVersion = "0.6.0"`)
+
+Versjonen som vises i appen, leses fra `package.json`. Skriv endringsloggen i `--notes` som korte punkter (`- Nytt …`): appen viser dem i oppdateringskortet.
 
 ---
 

@@ -45,19 +45,22 @@
   const menu=[
     ["leaderboard","Ligaoversikt",ChartNoAxesColumn],["cup","Cup",Swords],["profile","Spillerprofil",UserRound],
     ["fixtures","Fixtures",CalendarDays],["insights","Ligainnsikt",Sparkles],["players","Spilleranalyse",UserSearch],["prices","Priser",Coins]
-  ] as const
+  ] as const;
+  const sectionStart=menu.findIndex(item=>item[0]==="fixtures");
+  let step=$derived(menu.findIndex(item=>item[0]===activeView));
 </script>
-<aside class="side-menu" style:--step={menu.findIndex(item=>item[0]===activeView)}>
+<aside class="side-menu" style:--step={step} style:--after-split={step>=sectionStart?1:0}>
   <div class="brand-lockup"><img src={logo} alt="Atlantasy"/><b>Atlantasy</b></div>
   <nav aria-label="Hovedmeny" class="app-nav">
-    {#each menu as [id,label,Icon]}
+    {#each menu as [id,label,Icon],i}
+      {#if i===sectionStart}<hr/>{/if}
       <button title={label} aria-label={label} aria-current={activeView===id?'page':undefined} class:active={activeView===id} onclick={()=>onSelectView(id)}>
         <Icon size={18}/><span>{label}</span>
         {#if id==='cup' && cupBadge}<span class="badge">{cupBadge}</span>{/if}
       </button>
     {/each}
     <button class="rail-toggle" aria-expanded={!compact} title={compact?"Utvid meny":"Trekk inn meny"} aria-label={compact?"Utvid meny":"Trekk inn meny"} onclick={()=>compact=!compact}>
-      {#if compact}<PanelLeftOpen size={18}/>{:else}<PanelLeftClose size={18}/><span>Trekk inn meny</span>{/if}
+      {#if compact}<PanelLeftOpen size={18}/>{:else}<PanelLeftClose size={18}/>{/if}
     </button>
   </nav>
   <div class="bottom">

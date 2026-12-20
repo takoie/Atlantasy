@@ -1,6 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAdmin, sanitizeSettings, hashPassword } from "./security";
+import { isStoredRoundFinal } from "./autoSyncLogic";
 
 /**
  * Henter globale ligainnstillinger (uten sensitive hemmeligheter)
@@ -850,6 +851,7 @@ export const getRoundAndRoomWinnersStatus = query({
 
     return {
       currentGameweek: currentGw,
+      isRoundFinal: settings ? isStoredRoundFinal(currentGw, settings) : null,
       deductTransferHits: deductHits,
       autoRoundWinner,
       activeRoundWinner,

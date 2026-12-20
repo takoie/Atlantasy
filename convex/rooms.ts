@@ -884,57 +884,6 @@ export const getLeagueFunStats = query({
 
     const totalLeagueHits = topHitTakers.reduce((sum, t) => sum + t.gwHits, 0);
 
-    // 5. Formel 1-Poengtabell – F1-poeng deles ut PER runde etter netto-rangering
-    //    og summeres over tidsvinduet (runde = 1 GW, måned = månedens GW-er,
-    //    sesong = alle spilte). Bruker lagret f1Points fra synken når det finnes,
-    //    ellers regnes runden ut on-the-fly.
-    const f1PointsScale = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-    const f1ByEntry = new Map<
-      number,
-      { total: number; net: number; rounds: number }
-    >();
-    for (const gw of gameweeksInWindow) {
-      const gwRows = windowScores.filter((s) => s.gameweek === gw);
-      const hasStored = gwRows.some((s) => typeof s.f1Points === "number");
-      const ranked = hasStored
-        ? gwRows.map((s) => ({
-            entryId: s.entryId,
-            f1: s.f1Points ?? 0,
-            net: s.netPoints ?? 0,
-          }))
-        : [...gwRows]
-            .sort((a, b) => (b.netPoints ?? 0) - (a.netPoints ?? 0))
-            .map((s, idx) => ({
-              entryId: s.entryId,
-              f1: idx < f1PointsScale.length ? f1PointsScale[idx] : 0,
-              net: s.netPoints ?? 0,
-            }));
-      for (const r of ranked) {
-        const cur =
-          f1ByEntry.get(r.entryId) ?? { total: 0, net: 0, rounds: 0 };
-        cur.total += r.f1;
-        cur.net += r.net;
-        cur.rounds += 1;
-        f1ByEntry.set(r.entryId, cur);
-      }
-    }
-    const f1Standings = Array.from(f1ByEntry.entries())
-      .map(([entryId, agg]) => ({ entryId, ...agg }))
-      .filter((a) => a.rounds > 0)
-      .sort((a, b) => b.total - a.total || b.net - a.net)
-      .map((a, idx) => ({
-        entryId: a.entryId,
-        managerName: nameOf(a.entryId),
-        teamName: teamNameOf(a.entryId),
-        roomName: roomNameOf(a.entryId),
-        f1Rank: idx + 1,
-        f1Points: a.total,
-        fplGwPoints: a.net,
-        fplSeasonPoints: teamMap.get(a.entryId)?.totalPoints ?? 0,
-        roundsCounted: a.rounds,
-        podiums: idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "",
-      }));
-
     // 6. Klatrere & Trynere – endring i LIGA-plassering over tidsvinduet.
     const rankHist = computeLeagueRankHistory(
       allGwScores,
@@ -1136,7 +1085,6 @@ export const getLeagueFunStats = query({
         topHitTakers,
         totalLeagueHits,
       },
-      f1Standings,
       topClimbers,
       topFallers,
       rankGraph,

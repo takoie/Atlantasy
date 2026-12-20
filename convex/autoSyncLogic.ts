@@ -23,6 +23,19 @@ export type EventLite = {
   data_checked: boolean;
 };
 
+/**
+ * Er de lagrede poengene for `gw` endelige? Bygger på hva auto-synken sist fullførte.
+ * Returnerer null når auto-synken er av, for da sier tilstanden ingenting om runden.
+ */
+export function isStoredRoundFinal(
+  gw: number,
+  state: { autoSyncEnabled: boolean; autoSyncGw?: number; autoSyncStage?: string },
+): boolean | null {
+  if (!state.autoSyncEnabled) return null;
+  if (state.autoSyncGw === undefined) return false;
+  return state.autoSyncGw > gw || (state.autoSyncGw === gw && state.autoSyncStage === "morning");
+}
+
 /** FPL er ferdig med runden når poengene er kontrollert og runden er avsluttet. */
 export function isRoundFinal(event: EventLite): boolean {
   return event.finished === true && event.data_checked === true;

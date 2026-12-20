@@ -9,24 +9,26 @@
     Zap,
     Crown,
     Flame,
-    Trophy,
     LineChart,
   } from "lucide-svelte";
+
+  import RankGraph from "./RankGraph.svelte";
 
   let {
     funStats = null,
     timeframe = "round",
+    myEntryId = null,
     onOpenProfile = (_entryId: number) => {},
   }: {
     funStats?: any;
     timeframe?: "round" | "month" | "season";
+    myEntryId?: number | null;
     onOpenProfile?: (entryId: number) => void;
   } = $props();
 
   let activeTab = $state<
     | "captains"
     | "hits"
-    | "f1"
     | "bench"
     | "climbers"
     | "rankgraph"
@@ -41,35 +43,8 @@
       : "denne gameweeken"
   );
 
-  // Rank-graf: modus (spillere/rom), hover-tilstand for prikk-tooltip og
-  // fokus fra tegnforklaringen (nøkkel = serie-indeks siden rom deler entryId).
-  let graphMode = $state<"players" | "rooms">("players");
-  let hover = $state<{
-    seriesIdx: number;
-    managerName: string;
-    teamName: string;
-    gw: number;
-    rank: number;
-    cumNet: number;
-    color: string;
-    cx: number;
-    cy: number;
-  } | null>(null);
-  let focusIdx = $state<number | null>(null);
-
-  function resetGraphHover() {
-    hover = null;
-    focusIdx = null;
-  }
-
-  function rankTicks(size: number): number[] {
-    const ticks = new Set<number>([1, size]);
-    const step = Math.max(1, Math.round(size / 6));
-    for (let r = 1; r <= size; r += step) ticks.add(r);
-    return Array.from(ticks).sort((a, b) => a - b);
-  }
   const tabs = [
-    ["captains","Kapteiner",Crown], ["hits","Hit hunter",Flame], ["f1","Formel 1-tabell",Trophy],
+    ["captains","Kapteiner",Crown], ["hits","Hit hunter",Flame],
     ["bench","Benk-tabber",Armchair], ["climbers","Klatrere",TrendingUp], ["rankgraph","Rank-graf",LineChart], ["chips","Chips",Zap]
   ] as const;
   let highlights = $derived.by(() => {
@@ -77,18 +52,19 @@
     const rise = funStats?.topClimbers?.[0];
     const bench = funStats?.benchNightmares?.[0];
     return [
-      ["captains", Crown, "Mest valgt", captain?.name, captain && captain.percent+"%", "var(--gold)"],
-      ["climbers", TrendingUp, "Størst hopp", rise?.teamName, rise && "+"+rise.delta, "var(--link)"],
-      ["bench", Armchair, "Igjen på benken", bench?.teamName, bench && bench.benchPoints+" p", "var(--violet)"]
+      ["captains", Crown, "Mest valgt", captain?.name, captain && captain.percent+"%", "var(--gold)", undefined],
+      ["climbers", TrendingUp, "Størst hopp", rise?.teamName, rise && "+"+rise.delta, "var(--link)", rise?.entryId],
+      ["bench", Armchair, "Igjen på benken", bench?.teamName, bench && bench.benchPoints+" p", "var(--violet)", bench?.entryId]
     ] as const;
   });
 </script>
 
-<div class="studio h-full min-h-0 flex flex-col gap-3">
+<div class="studio h-full min-h-0 flex flex-col gap-3" class:grow={activeTab === "rankgraph"}>
   <h3><Sparkles size={17}/> Høydepunkter <span>{timeframeLabel}</span></h3>
   <div class="spotlights">
-    {#each highlights as [id,Icon,label,name,value,color]}
-      <button style:--tint={color} onclick={()=>activeTab=id}>
+    {#each highlights as [id,Icon,label,name,value,color,entryId]}
+      <button style:--tint={color} title={entryId ? `Gå til ${name}` : undefined}
+        onclick={()=>entryId ? onOpenProfile(entryId) : activeTab=id}>
         <i><Icon size={19}/></i>
         <span><small>{label}</small><strong>{name ?? "Ingen data"}</strong></span>
         <b>{value ?? "–"}</b>
@@ -175,76 +151,6 @@
                 <div class="mt-2 pt-2 border-t border-white/10 text-[11px] text-[#AEB9CC] flex justify-between">
                   <span>{item.roomName}</span>
                   <span class="font-mono">Sesong -{item.totalHits}p</span>
-                </div>
-              </div>
-            {/each}
-          </div>
-        {/if}
-      </div>
-    {/if}
-
-    <!-- Formel 1-Poengtabell -->
-    {#if activeTab === "f1"}
-      <div class="space-y-3">
-        <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-              <Trophy class="w-3.5 h-3.5 text-[#9FE88D]" />
-              <span>Formel 1 runderanking</span>
-            </h4>
-            <p class="text-xs text-[#AEB9CC]">F1-poeng deles ut hver runde (25, 18, 15, 12, 10, 8, 6, 4, 2, 1) og summeres over valgt tidsrom.</p>
-          </div>
-          <span class="text-[11px] font-mono bg-black/20 px-2.5 py-1 rounded-lg border border-white/10 text-[#9FE88D]">
-            F1 Grand Prix system
-          </span>
-        </div>
-
-        {#if !funStats?.f1Standings || funStats.f1Standings.length === 0}
-          <div class="p-8 text-center bg-white/[0.04] rounded-xl border border-white/10 text-[#AEB9CC] text-xs">
-            Formel 1-tabellen oppdateres så snart de første poengene registreres i ligaen.
-          </div>
-        {:else}
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {#each funStats.f1Standings as f1, idx}
-              <div
-                role="button"
-                tabindex="0"
-                onclick={() => onOpenProfile(f1.entryId)}
-                onkeydown={(e) => (e.key === "Enter" || e.key === " ") && onOpenProfile(f1.entryId)}
-                class={`p-2.5 rounded-xl border flex items-center justify-between gap-3 text-xs cursor-pointer group transition-colors ${
-                  idx === 0
-                    ? "bg-white/[0.04] border-[#F4C152]/50 hover:border-[#F4C152]"
-                    : idx === 1
-                    ? "bg-white/[0.04] border-[#CBD5E1]/40 hover:border-[#CBD5E1]"
-                    : idx === 2
-                    ? "bg-white/[0.04] border-[#D97706]/40 hover:border-[#D97706]"
-                    : "bg-white/[0.04] border-white/10 hover:border-[#4B5563]"
-                }`}
-              >
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="font-mono font-bold text-xs w-6 text-center shrink-0">
-                    {#if idx === 0}
-                      🥇
-                    {:else if idx === 1}
-                      🥈
-                    {:else if idx === 2}
-                      🥉
-                    {:else}
-                      #{f1.f1Rank}
-                    {/if}
-                  </span>
-
-                  <div class="min-w-0">
-                    <h5 class="font-bold text-white group-hover:text-[#9FE88D] truncate text-xs">{f1.managerName}</h5>
-                    <span class="text-[10px] text-[#AEB9CC] truncate block">{f1.teamName} • {f1.roomName}</span>
-                  </div>
-                </div>
-
-                <div class="text-right shrink-0">
-                  <span class="font-mono font-bold text-sm text-[#9FE88D] block leading-none">
-                    {f1.f1Points} F1-poeng
-                  </span>
-                  <span class="text-[10px] text-[#AEB9CC] font-mono">({f1.fplGwPoints} FPL-poeng · {f1.roundsCounted} GW)</span>
                 </div>
               </div>
             {/each}
@@ -371,153 +277,9 @@
       {/if}
     {/if}
 
-    <!-- Rank-graf: liga-plassering per gameweek, én linje per spiller -->
     {#if activeTab === "rankgraph"}
-      {@const activeGraph = (graphMode === "rooms" ? funStats?.roomRankGraph : funStats?.rankGraph) ?? []}
-      {#if activeGraph.length === 0}
-        <div class="h-full flex flex-col gap-3">
-          <div class="shrink-0 flex items-center gap-1 p-0.5 rounded-lg bg-black/20 border border-white/10 text-[11px] font-semibold w-fit">
-            <button onclick={() => { graphMode = "players"; resetGraphHover(); }} class={`px-2.5 py-1 rounded-md transition-colors ${graphMode === "players" ? "bg-[#70E1F8] text-[#06323d] font-bold" : "text-[#AEB9CC] hover:text-white"}`}>Spillere</button>
-            <button onclick={() => { graphMode = "rooms"; resetGraphHover(); }} class={`px-2.5 py-1 rounded-md transition-colors ${graphMode === "rooms" ? "bg-[#70E1F8] text-[#06323d] font-bold" : "text-[#AEB9CC] hover:text-white"}`}>Rom</button>
-          </div>
-          <div class="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white/[0.04] rounded-xl border border-white/10 space-y-1.5">
-            <LineChart class="w-8 h-8 text-[#AEB9CC] mb-1" />
-            <p class="text-sm font-bold text-white">Rank-grafen klargjøres</p>
-            <p class="text-xs text-[#AEB9CC]">Tegnes så snart minst én gameweek er ferdigspilt og {graphMode === "rooms" ? "rom-snittene" : "poeng"} er registrert i ligaen.</p>
-          </div>
-        </div>
-      {:else}
-        {@const gws = (graphMode === "rooms" ? funStats.roomRankGraphGws : funStats.rankGraphGws) ?? []}
-        {@const size = Math.max((graphMode === "rooms" ? funStats.roomRankGraphSize : funStats.rankGraphSize) ?? activeGraph.length, 2)}
-        {@const VBW = 960}
-        {@const VBH = 460}
-        {@const padL = 46}
-        {@const padR = 18}
-        {@const padT = 18}
-        {@const padB = 34}
-        {@const gwMin = gws[0] ?? 1}
-        {@const gwMax = gws[gws.length - 1] ?? gwMin}
-        {@const xFor = (gw: number) =>
-          gws.length <= 1
-            ? padL + (VBW - padL - padR) / 2
-            : padL + ((gw - gwMin) / (gwMax - gwMin)) * (VBW - padL - padR)}
-        {@const yFor = (rank: number) =>
-          padT + ((rank - 1) / (size - 1)) * (VBH - padT - padB)}
-        <div class="h-full flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2.5">
-              <h4 class="text-xs font-bold text-[#70E1F8] uppercase tracking-wider flex items-center gap-1.5">
-                <LineChart class="w-4 h-4" />
-                <span>Rank-graf – {graphMode === "rooms" ? "rommenes" : "spillernes"} plassering per gameweek</span>
-              </h4>
-              <div class="flex items-center gap-1 p-0.5 rounded-lg bg-black/20 border border-white/10 text-[11px] font-semibold">
-                <button onclick={() => { graphMode = "players"; resetGraphHover(); }} class={`px-2.5 py-1 rounded-md transition-colors ${graphMode === "players" ? "bg-[#70E1F8] text-[#06323d] font-bold" : "text-[#AEB9CC] hover:text-white"}`}>Spillere</button>
-                <button onclick={() => { graphMode = "rooms"; resetGraphHover(); }} class={`px-2.5 py-1 rounded-md transition-colors ${graphMode === "rooms" ? "bg-[#70E1F8] text-[#06323d] font-bold" : "text-[#AEB9CC] hover:text-white"}`}>Rom</button>
-              </div>
-            </div>
-            <span class="text-[11px] text-[#AEB9CC]">
-              {timeframe === "month"
-                ? `Viser ${funStats.monthName ?? "måneden"}`
-                : "Viser hele sesongen"} · hold over en prikk for detaljer
-            </span>
-          </div>
-
-          <div class="flex-1 min-h-0 rounded-xl bg-black/20 border border-white/10 p-2">
-            <svg
-              viewBox={`0 0 ${VBW} ${VBH}`}
-              class="w-full h-full"
-              preserveAspectRatio="xMidYMid meet"
-              role="img"
-              aria-label="Rank-graf over plassering per gameweek"
-            >
-              {#each rankTicks(size) as r}
-                <line x1={padL} y1={yFor(r)} x2={VBW - padR} y2={yFor(r)} stroke="#2c3850" stroke-width="1" />
-                <text x={padL - 8} y={yFor(r) + 3} text-anchor="end" font-size="11" fill="#AEB9CC" font-family="monospace">#{r}</text>
-              {/each}
-
-              {#each gws as gw}
-                <line x1={xFor(gw)} y1={padT} x2={xFor(gw)} y2={VBH - padB} stroke="#212c3e" stroke-width="1" />
-                <text x={xFor(gw)} y={VBH - padB + 16} text-anchor="middle" font-size="11" fill="#AEB9CC" font-family="monospace">GW{gw}</text>
-              {/each}
-
-              {#each activeGraph as g, gi}
-                <polyline
-                  points={g.points.map((p: { gw: number; rank: number }) => `${xFor(p.gw)},${yFor(p.rank)}`).join(" ")}
-                  fill="none"
-                  stroke={g.color}
-                  stroke-width={focusIdx === gi ? 3.5 : 2}
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                  opacity={focusIdx !== null && focusIdx !== gi ? 0.12 : 0.95}
-                />
-                {#each g.points as p}
-                  <circle
-                    cx={xFor(p.gw)}
-                    cy={yFor(p.rank)}
-                    r={hover && hover.seriesIdx === gi && hover.gw === p.gw ? 5.5 : 3.5}
-                    fill={g.color}
-                    stroke="#141b27"
-                    stroke-width="1.5"
-                    opacity={focusIdx !== null && focusIdx !== gi ? 0.12 : 1}
-                    class={g.entryId ? "cursor-pointer" : ""}
-                    role="button"
-                    tabindex="-1"
-                    aria-label={`${g.managerName}, GW${p.gw}, plass ${p.rank}`}
-                    onmouseenter={() =>
-                      (hover = {
-                        seriesIdx: gi,
-                        managerName: g.managerName,
-                        teamName: g.teamName,
-                        gw: p.gw,
-                        rank: p.rank,
-                        cumNet: p.cumNet,
-                        color: g.color,
-                        cx: xFor(p.gw),
-                        cy: yFor(p.rank),
-                      })}
-                    onmouseleave={() => (hover = null)}
-                    onclick={() => g.entryId && onOpenProfile(g.entryId)}
-                    onkeydown={(e) => (e.key === "Enter" || e.key === " ") && g.entryId && onOpenProfile(g.entryId)}
-                  />
-                {/each}
-              {/each}
-
-              {#if hover}
-                {@const tw = 180}
-                {@const th = 46}
-                {@const tx = Math.min(Math.max(hover.cx - tw / 2, padL), VBW - padR - tw)}
-                {@const ty = hover.cy - th - 10 < padT ? hover.cy + 12 : hover.cy - th - 10}
-                <g pointer-events="none">
-                  <rect x={tx} y={ty} width={tw} height={th} rx="6" fill="#0f1826" stroke={hover.color} stroke-width="1.5" />
-                  <text x={tx + 10} y={ty + 18} font-size="12" font-weight="700" fill="#FFFFFF">{hover.managerName}</text>
-                  <text x={tx + 10} y={ty + 34} font-size="11" fill="#AEB9CC" font-family="monospace">GW{hover.gw} · #{hover.rank} · {hover.cumNet}p</text>
-                </g>
-              {/if}
-            </svg>
-          </div>
-
-          <div class="shrink-0 flex flex-wrap gap-1.5 max-h-[84px] overflow-y-auto pr-1 custom-scrollbar">
-            {#each activeGraph as g, gi}
-              <button
-                type="button"
-                onmouseenter={() => (focusIdx = gi)}
-                onmouseleave={() => (focusIdx = null)}
-                onfocus={() => (focusIdx = gi)}
-                onblur={() => (focusIdx = null)}
-                onclick={() => g.entryId && onOpenProfile(g.entryId)}
-                class={`flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[11px] transition-colors ${
-                  focusIdx === gi
-                    ? "bg-white/[0.04] border-[#4B5563] text-white"
-                    : "bg-black/20 border-white/10 text-[#AEB9CC] hover:text-white"
-                }`}
-              >
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style={`background:${g.color}`}></span>
-                <span class="font-bold truncate max-w-[130px]">{g.managerName}</span>
-              </button>
-            {/each}
-          </div>
-        </div>
-      {/if}
+      <RankGraph teams={funStats?.rankGraph} rooms={funStats?.roomRankGraph} teamGws={funStats?.rankGraphGws} roomGws={funStats?.roomRankGraphGws}
+        scope={timeframe === "month" ? funStats?.monthName ?? "Valgt måned" : "Hele sesongen"} {myEntryId} {onOpenProfile} />
     {/if}
 
     <!-- 10. Chip-statistikk i ligaen -->
@@ -569,6 +331,7 @@
 
 <style>
   .studio {font-size:12px;container-type:inline-size}
+  .studio.grow{height:auto}
   h3,h4,nav button,i,.share,article button,.spotlights button{display:flex;align-items:center;gap:9px}
   h3,h4{font-size:15px;font-weight:750}
   h3 span,small{font-size:11px;color:var(--muted);font-weight:500;display:block}
@@ -579,7 +342,7 @@
   i{color:var(--tint);padding:10px;border-radius:14px;background:color-mix(in srgb,var(--tint) 13%,transparent)}
   .share strong,article strong,.spotlights strong,.spotlights span,article button span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .spotlights b{color:var(--tint);font-size:20px;letter-spacing:-.04em;white-space:nowrap}
-  nav{grid-template-columns:repeat(7,1fr);gap:5px;padding:5px;border-radius:18px;background:var(--inset-bg);border:1px solid var(--edge)}
+  nav{grid-template-columns:repeat(6,1fr);gap:5px;padding:5px;border-radius:18px;background:var(--inset-bg);border:1px solid var(--edge)}
   nav button{flex-direction:column;justify-content:center;border-radius:13px;color:var(--muted);padding:10px 0;gap:5px;font-size:11px;font-weight:650}
   button{transition:background-color .16s,border-color .16s}
   nav button:hover,article button:hover{background:var(--hairline)}

@@ -92,7 +92,7 @@ export default defineSchema({
     captainPoints: v.optional(v.number()), // kapteinens rå event-poeng
     activeChip: v.optional(v.string()),    // wildcard | 3xc | bboost | freehit
     source: v.optional(v.string()),        // "live" (full picks-synk) | "backfill" (kun history)
-    f1Points: v.optional(v.number()),      // F1-poeng for runden (25,18,15,... etter netto-rangering), lagres når GW er ferdig
+    f1Points: v.optional(v.number()),      // utgått (Formel 1-tabellen er fjernet); står igjen fordi eldre rader har feltet
     rank: v.optional(v.number()),
     lastCalculated: v.number(),
   })

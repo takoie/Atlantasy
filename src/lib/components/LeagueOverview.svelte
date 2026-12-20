@@ -48,8 +48,38 @@
     return [...(match ? facts.data?.gameweeksInWindow ?? [] : []),
       ...(rooms.data ?? []).flatMap(r => r.monthBreakdown.map(b => b.gw))];
   });
-  let winner = $derived(winners.data?.activeRoundWinner);
-  let topRoom = $derived(winners.data?.activeTopRoom);
+  // Serveren vet når poengene er endelige. Uten auto-synk bruker vi FPL-kalenderen:
+  // da har visningen gått videre til neste runde når den gjeldende er ferdig.
+  let roundFinal = $derived(winners.data?.isRoundFinal ?? (week ?? currentGw) > currentGw);
+  const LAST_GW = 38;
+  const best = <T,>(items: T[] | undefined, points: (item: T) => number) =>
+    items?.reduce<T | undefined>((top, item) => !top || points(item) > points(top) ? item : top, undefined);
+  // Beste rom og lag for valgt periode. Uka følger rundevinnerne (som admin kan overstyre),
+  // måned og sesong leses fra de samme tabellene som vises under.
+  let leaders = $derived.by(() => {
+    if (sortBy === "live") {
+      const room = winners.data?.activeTopRoom, team = winners.data?.activeRoundWinner;
+      return {
+        title: roundFinal ? "Rundevinner" : "Rundeleder", final: roundFinal, scope: "GW " + currentGw,
+        room: room && { id: room.roomId as string, name: room.name, points: room.score },
+        team: team && { id: team.entryId, name: team.teamName, points: team.points },
+      };
+    }
+    const isMonth = sortBy === "month";
+    const roomPoints = (r: NonNullable<typeof rooms.data>[number]) => isMonth ? r.monthTotal : r.seasonTotal;
+    const teamPoints = (t: NonNullable<typeof players.data>[number]) => isMonth ? t.monthPoints : t.seasonPoints;
+    const room = best(rooms.data, roomPoints), team = best(players.data, teamPoints);
+    const month = months.data?.find(m => m.monthKey === (room?.monthKey ?? team?.monthKey));
+    const lastGw = isMonth ? month?.gameweekEnd ?? Infinity : LAST_GW;
+    const final = currentGw > lastGw || (currentGw === lastGw && roundFinal);
+    return {
+      title: (isMonth ? "Måneds" : "Sesong") + (final ? "vinner" : "leder"), final,
+      scope: isMonth ? month?.monthName ?? "Måned" : "Hele sesongen",
+      room: room && { id: room._id as string, name: room.name, points: roomPoints(room) },
+      team: team && { id: team.entryId, name: team.teamName, points: teamPoints(team) },
+    };
+  });
+  const fmt = (n: number) => n.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
   let insights: HTMLElement;
   let overview: HTMLDivElement;
   $effect(() => {
@@ -82,23 +112,23 @@
   </header>
 
   {#if !insightsOnly}
-    {#if winners.error}
+    {#if sortBy === "live" && winners.error}
     <p role="alert">Kunne ikke hente rundevinnerne.</p>
-  {:else if winner || topRoom}
+  {:else if leaders.room || leaders.team}
+    {@const {room, team, title, final, scope} = leaders}
     <div class="leaders">
-      {#if topRoom}
-        {@const room = rooms.data?.find(r => r._id === topRoom?.roomId)}
-        <button class="best" disabled={!room} onclick={() => { if(room){selectedRoomId=null; table?.revealRoom(room._id)} }}>
+      {#if room}
+        <button class="best" disabled={!rooms.data?.some(r => r._id === room.id)} onclick={() => { selectedRoomId = null; table?.revealRoom(room.id) }}>
           <i class="award"><Trophy size={20} /></i>
-          <span><small>Beste rom · GW {currentGw}</small><strong>{topRoom.name}</strong></span>
-          <b>{topRoom.score} p</b>
+          <span><small>{final ? "Beste rom" : "Beste rom så langt"} · {scope}</small><strong>{room.name}</strong></span>
+          <b>{fmt(room.points)} p</b>
         </button>
       {/if}
-      {#if winner}
-        <button onclick={() => winner && onOpenProfile(winner.entryId)}>
+      {#if team}
+        <button onclick={() => onOpenProfile(team.id)}>
           <i class="award"><Crown size={20} /></i>
-          <span><small>Rundevinner · GW {currentGw}</small><strong>{winner.teamName}</strong></span>
-          <b>{winner.points} p</b>
+          <span><small>{title} · {scope}</small><strong>{team.name}</strong></span>
+          <b>{fmt(team.points)} p</b>
         </button>
       {/if}
     </div>
@@ -121,7 +151,7 @@
     {#if facts.error}
       <p role="alert">Kunne ikke hente ligainnsikten.</p>
     {:else}
-      <LeagueStatsPanel funStats={facts.data} {timeframe} {onOpenProfile} />
+      <LeagueStatsPanel funStats={facts.data} {timeframe} myEntryId={currentUser?.fplEntryId ?? favorite} {onOpenProfile} />
     {/if}
   </section>
   {#if !insightsOnly}{@render children()}{/if}
@@ -141,8 +171,30 @@
   .periods{order:2}
   header .jump{margin-left:auto}
   header .jump~.periods{margin-left:10px}
-  .leaders button{min-width:0}
+  .leaders{gap:14px;margin:14px 0 10px}
+  .leaders button{
+    position:relative;flex:1;min-width:0;padding:13px 18px;border-radius:18px;
+    background:linear-gradient(115deg,color-mix(in srgb,currentColor 10%,transparent),transparent 65%);
+    transition:box-shadow .25s
+  }
+  .leaders b{margin-left:auto;align-self:center;font-size:19px}
+  /* Et lysglimt som vandrer rundt kanten. */
+  .leaders button::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+    --dim:color-mix(in srgb,currentColor 28%,transparent);
+    background:conic-gradient(from var(--glint),var(--dim) 0 55%,currentColor 75%,color-mix(in srgb,currentColor 45%,white) 80%,var(--dim) 88%);
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)
+  }
+  .leaders button:hover{box-shadow:0 0 22px color-mix(in srgb,currentColor 22%,transparent)}
+  @property --glint{syntax:"<angle>";inherits:false;initial-value:0deg}
+  @keyframes glint{to{--glint:360deg}}
+  @media(prefers-reduced-motion:no-preference){
+    .leaders button::before{animation:glint 7s linear infinite}
+    .leaders button + button::before{animation-delay:-3.5s}
+  }
   section { scroll-margin-top: 5rem; height: max(480px, calc(100% - 72px)); margin-bottom: 1rem; }
+  /* Plasseringsgrafen trenger hele høyden sin og ruller med siden. */
+  section:has(:global(.studio.grow)) { height: auto; }
   @container (max-width: 820px) {
 
     section { scroll-margin-top: 8rem; }

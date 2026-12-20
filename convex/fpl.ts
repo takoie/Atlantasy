@@ -1027,28 +1027,11 @@ export const saveLiveFplSyncResult = internalMutation({
       if (t.roomId) roomByEntry.set(t.entryId, t.roomId);
     }
 
-    const F1_SCALE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-
     for (const gw of touchedGws) {
       const gwScores = await ctx.db
         .query("gameweek_scores")
         .withIndex("by_gameweek", (q) => q.eq("gameweek", gw))
         .collect();
-
-      // F1-poeng for runden – deles ut etter netto-rangering og lagres på
-      // hver rad, men kun for ferdigspilte runder (inneværende runde er "live"
-      // og rangeringen kan fortsatt endre seg). Ligainnsikt summerer disse.
-      if (gw < args.currentGameweek) {
-        const rankedF1 = [...gwScores].sort(
-          (a, b) => (b.netPoints ?? 0) - (a.netPoints ?? 0)
-        );
-        for (let i = 0; i < rankedF1.length; i++) {
-          const pts = i < F1_SCALE.length ? F1_SCALE[i] : 0;
-          if (rankedF1[i].f1Points !== pts) {
-            await ctx.db.patch(rankedF1[i]._id, { f1Points: pts });
-          }
-        }
-      }
 
       // Grupper netto-poeng per rom.
       const netByRoom = new Map<string, Array<{ entryId: number; net: number }>>();

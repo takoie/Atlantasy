@@ -15,7 +15,7 @@
   import NewsSection from "$lib/components/NewsSection.svelte";
   import CupView from "$lib/components/CupView.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
-  import UpdateModal from "$lib/components/UpdateModal.svelte";
+  import UpdateToast from "$lib/components/UpdateToast.svelte";
   import LicensesModal from "$lib/components/LicensesModal.svelte";
   import ClaimFplTeamModal from "$lib/components/ClaimFplTeamModal.svelte";
 
@@ -65,8 +65,7 @@
   // Modals state
   let isAdminModalOpen = $state(false);
   let isRegisterModalOpen = $state(false);
-  let isUpdateModalOpen = $state(false);
-  let updateModalRef = $state<any>(null);
+  let updateToast = $state<UpdateToast>();
   let isLicensesModalOpen = $state(false);
   let isClaimTeamModalOpen = $state(false);
 
@@ -351,7 +350,7 @@
         }
       }}
       onOpenClaimTeam={() => (isClaimTeamModalOpen = true)}
-      onCheckForUpdates={() => updateModalRef?.checkForUpdates(true)}
+      onCheckForUpdates={() => updateToast?.checkForUpdates(true)}
     />
 
     <!-- Hovedinnholdsområde for valgt modul/side -->
@@ -682,12 +681,7 @@
 
   {/if}
   <!-- Automatisk & Manuell Oppdateringsmodal (Tauri v2 + GitHub Releases) -->
-  <UpdateModal
-    bind:isOpen={isUpdateModalOpen}
-    bind:this={updateModalRef}
-    currentVersion="1.5.0"
-    autoCheck={true}
-  />
+  <UpdateToast bind:this={updateToast} />
 
   {#if currentUser}
   <!-- Lisenser Modal -->

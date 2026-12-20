@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   decideAutoSync,
   isRoundFinal,
+  isStoredRoundFinal,
   morningSyncMs,
   type FixtureLite,
 } from "./autoSyncLogic";
@@ -29,6 +30,30 @@ describe("isRoundFinal", () => {
     expect(isRoundFinal({ finished: true, data_checked: true })).toBe(true);
     expect(isRoundFinal({ finished: true, data_checked: false })).toBe(false);
     expect(isRoundFinal({ finished: false, data_checked: true })).toBe(false);
+  });
+});
+
+describe("isStoredRoundFinal", () => {
+  const state = (autoSyncGw?: number, autoSyncStage?: string, autoSyncEnabled = true) => ({
+    autoSyncEnabled,
+    autoSyncGw,
+    autoSyncStage,
+  });
+
+  it("er først endelig etter siste synk av runden", () => {
+    expect(isStoredRoundFinal(8, state(8, "provisional"))).toBe(false);
+    expect(isStoredRoundFinal(8, state(8, "final"))).toBe(false);
+    expect(isStoredRoundFinal(8, state(8, "morning"))).toBe(true);
+  });
+
+  it("skiller mellom forrige, gjeldende og tidligere runder", () => {
+    expect(isStoredRoundFinal(8, state())).toBe(false);
+    expect(isStoredRoundFinal(8, state(7, "morning"))).toBe(false);
+    expect(isStoredRoundFinal(8, state(9, "provisional"))).toBe(true);
+  });
+
+  it("er ukjent når auto-synken er av", () => {
+    expect(isStoredRoundFinal(8, state(8, "morning", false))).toBeNull();
   });
 });
 

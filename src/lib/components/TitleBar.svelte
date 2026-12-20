@@ -169,13 +169,13 @@
   {:else}
     <button class="titlebar-no-drag sync" onclick={onLogin}><LogIn size={16}/>Logg inn</button>
   {/if}
-  <div class="titlebar-no-drag">
+  </div>
+  <div class="window-buttons titlebar-no-drag">
     <!-- Windows Vinduskontroller (Minimer, Maksimer/Gjenopprett, Lukk) -->
-    <div class="flex items-center -mr-1">
       <button
         type="button"
         onclick={handleMinimize}
-        class="h-8 w-9 flex items-center justify-center hover:bg-white/[0.09] text-[#AEB9CC] hover:text-white transition-colors"
+        class="hover:bg-white/[0.09] text-[#AEB9CC] hover:text-white transition-colors"
         title="Minimer"
       >
         <Minus class="w-3.5 h-3.5" />
@@ -183,7 +183,7 @@
       <button
         type="button"
         onclick={handleToggleMaximize}
-        class="h-8 w-9 flex items-center justify-center hover:bg-white/[0.09] text-[#AEB9CC] hover:text-white transition-colors"
+        class="hover:bg-white/[0.09] text-[#AEB9CC] hover:text-white transition-colors"
         title={isMaximized ? "Gjenopprett" : "Maksimer"}
       >
         {#if isMaximized}
@@ -195,17 +195,18 @@
       <button
         type="button"
         onclick={handleClose}
-        class="h-8 w-9 flex items-center justify-center hover:bg-[#FB6F84] text-[#AEB9CC] hover:text-white transition-colors rounded-tr-lg"
+        class="hover:bg-[#FB6F84] text-[#AEB9CC] hover:text-white transition-colors"
         title="Lukk"
       >
         <X class="w-4 h-4" />
       </button>
-    </div>
-  </div>
   </div>
 </header>
 
 <style>
+  /* Helt oppe i hjørnet, som i andre Windows-programmer. */
+  .window-buttons{position:absolute;top:0;right:0;display:flex}
+  .window-buttons button{display:grid;place-items:center;width:46px;height:32px}
   .account-menu{position:fixed;inset:auto;margin:0;padding:6px;min-width:186px;max-width:280px;background:var(--surface-2);color:var(--ink);border:1px solid var(--edge);border-radius:16px;box-shadow:0 16px 44px #04091180}
   .account-menu p{font-size:12px;color:var(--muted);padding:8px 12px;overflow-wrap:anywhere}
   .account-menu button{display:flex;gap:9px;align-items:center;padding:10px 12px;border-radius:10px;width:100%;font-size:13px}

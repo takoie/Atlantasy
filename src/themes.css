@@ -9,6 +9,9 @@
   --positive:#88e7ad;
   --negative:#ff8692;
   --glow:#23353b;
+  /* Nedfelt hovedflate: mørk kant innover og et svakt lys langs underkanten. */
+  --well:inset 0 4px 14px #0009,inset 0 1px 4px #000b,inset 0 0 0 1px #0005,0 1px 1px #ffffff1f;
+  --well-small:inset 0 1px 5px #0008,inset 0 0 0 1px #0006,0 1px 1px #ffffff1f;
   --rail-glow:#15302d;
   --heat-1:#20382f; --heat-2:#224d3b; --heat-3:#236144;
   --heat-4:#22784e; --heat-5:#77cf95; --heat-6:#b7efa5;
@@ -32,6 +35,8 @@
   --raised:#c9e4d7; --violet:#5348a5; --gold:#855509;
   --positive:#087447; --negative:#ac3041;
   --glow:#f4fbf8; --rail-glow:#d6eae0;
+  --well:inset 0 2px 7px #09111e42;
+  --well-small:inset 0 1px 5px #09111e3d,0 1px 0 #fff;
   --heat-1:#eef5f0; --heat-2:#daeee1; --heat-3:#bce5ce;
   --heat-4:#86d0aa; --heat-5:#21815a; --heat-6:#095b40;
   --heat-low:#153c2b; --heat-high:#fff;
