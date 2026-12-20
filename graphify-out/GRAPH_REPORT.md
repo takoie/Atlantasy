@@ -1,16 +1,16 @@
-# Graph Report - Atlantasy  (2026-08-16)
+# Graph Report - Atlantasy  (2026-12-19)
 
 ## Corpus Check
-- 264 files · ~392,637 words
+- 322 files · ~470,821 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3377 nodes · 4050 edges · 285 communities (246 shown, 39 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 54 edges (avg confidence: 0.53)
+- 3788 nodes · 4731 edges · 306 communities (266 shown, 40 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 76 edges (avg confidence: 0.59)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `88e00230`
+- Built from commit: `4213cf08`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,17 +19,17 @@
 - devDependencies
 - dependencies
 - tauri.conf.json
-- cip/generate.py
+- Architecture Template — Tauri v2 + Svelte 5 + Convex Desktop App
 - compilerOptions
 - permissions
 - validate_data.py
 - server.cjs
-- chat.ts
-- download_and_launch_installer
-- dataModel.d.ts
-- server.d.ts
+- test_data_contracts.py
+- lib.rs
+- syncWrites.test.ts
+- fixtures.rs
 - gray
-- BM25
+- md
 - Tailwind CSS Utility Reference
 - slide_search_core.py
 - Brand Guidelines v1.0
@@ -42,12 +42,12 @@
 - Subagent-Driven Development
 - Typography Specifications
 - Test-Driven Development (TDD)
-- test_data_contracts.py
+- DesignSystemGenerator
 - Logo Usage Rules
 - Component Specifications
 - shadcn/ui Accessibility Patterns
 - TestTailwindConfigGenerator
-- test_design_system_mode.py
+- players.ts
 - html-token-validator.py
 - scripts/core.py
 - search
@@ -59,7 +59,7 @@
 - States and Variants
 - UI Styling Skill
 - Workflow
-- design_system.py
+- .generate
 - Design System
 - Tailwind CSS Customization
 - Convex guidelines
@@ -92,10 +92,10 @@
 - Root Cause Tracing
 - Systematic Debugging
 - .add_components
-- test_core.py
+- Preview.svelte
 - CatalogRefreshTest
 - Persuasion Principles for Skill Design
-- admin.ts
+- cupScoring.ts
 - cups.ts
 - CIP Design Reference
 - Icon Design Reference
@@ -104,7 +104,7 @@
 - Copywriting Formulas
 - BM25
 - detect_domain
-- .generate
+- _select_palette_for_mode
 - Using Git Worktrees
 - Writing Skills
 - rooms.ts
@@ -119,7 +119,7 @@
 - Layout Patterns
 - ShadcnInstaller
 - radius
-- parse_decision_rules
+- _palette_is_dark
 - update.md
 - Logo Design Reference
 - Token Architecture
@@ -133,10 +133,10 @@
 - card
 - Defense-in-Depth Validation
 - test_tailwind_config_gen.py
-- _style_is_dark_primary
+- admin.ts
 - Writing Plans
 - [Analysis Title]
-- articles.ts
+- AdminModal.svelte
 - scripts
 - Core Visual Elements
 - inject-brand-context.cjs
@@ -161,7 +161,7 @@
 - test_text_layout_resilience.py
 - Verification Before Completion
 - Skill structure
-- DesignSystemGenerator
+- design_system.py
 - helper.js
 - sync-brand-to-tokens.cjs
 - _run
@@ -170,16 +170,16 @@
 - Skill authoring best practices
 - Packaged Convex Components
 - input
-- padding-y
+- SquadPlayerSheet.svelte
 - ._generate_javascript
-- get_cip_brief
+- playerMath.ts
 - stop-server.sh
 - Slides Reference
 - HTML Slide Template
 - HTML Slide Template
-- md
+- TestGeneratedCatalogContract
 - Hermes Agent Tool Mapping
-- destructive
+- lg
 - ⚡ Rask 1-2-3 Guide
 - Release & Bygging av Atlantasy Desktop
 - Advanced Component Patterns
@@ -188,7 +188,7 @@
 - Convex
 - shadow
 - Slides
-- _suggest_identities
+- _row_identities
 - using-superpowers/SKILL.md
 - render-graphs.js
 - Skill Discovery Optimization (SDO)
@@ -196,7 +196,7 @@
 - Brand Guidelines Template
 - $type
 - radius
-- lg
+- api.js
 - Pressure Test 1: Emergency Production Fix
 - Pressure Test 2: Sunk Cost + Exhaustion
 - Pressure Test 3: Authority + Social Pressure
@@ -204,8 +204,9 @@
 - Anti-Patterns
 - Testing All Skill Types
 - RED-GREEN-REFACTOR for Skills
+- cupEngine.ts
 - package.json
-- cip/search.py
+- squadTypes.ts
 - ⚽ Atlantasy Desktop
 - add
 - Live-deployment advisor
@@ -238,26 +239,32 @@
 - Proactively suggest the right Convex component
 - Generate Convex tests
 - Prove a feature works — seed, drive, assert
-- none
+- CupView.svelte
+- autoSyncLogic.ts
+- RoomPosterExport.svelte
+- formWindow.ts
 - Pi Tool Mapping
 - Evaluation and iteration
 - Checklist for effective Skills
 - Core principles
 - File Organization
 - Skill Types
+- squadMath.ts
 - xl
 - start-server.sh
 - test_sync_brand_to_tokens.py
 - main
 - postcss
-- destructive-foreground
 - muted
+- Fixtures.svelte
 - primary-foreground
-- ring
-- secondary-foreground
+- BM25
+- Kickoff.svelte
 - .__init__
-- svelte
+- codex-tools.md
 - Antigravity CLI (`agy`) Tool Mapping
+- test_design_system_mode.py
+- Gemini CLI Tool Mapping
 - AGENTS.md
 - spec-document-reviewer-prompt.md
 - slides-create.md
@@ -283,13 +290,24 @@
 - .test_base_config_structure
 - .test_default_content_paths_react
 - plan-document-reviewer-prompt.md
-- @tauri-apps/api/core
-- internal
+- REFACTOR Phase: Close Loopholes (Stay Green)
+- VERIFY GREEN: Pressure Testing
+- UpdateModal.svelte
 - httpAction
-- internalAction
-- internalMutation
-- internalQuery
-- typescript
+- convex.svelte.ts
+- Example: TDD Skill Bulletproofing
+- padding-y
+- test_core.py
+- @sveltejs/vite-plugin-svelte
+- @tauri-apps/cli
+- vite
+- MORNING_FALLBACK_DELAY_MS
+- destructive-foreground
+- destructive
+- ring
+- secondary-foreground
+- convex-test
+- none
 
 ## God Nodes (most connected - your core abstractions)
 1. `TailwindConfigGenerator` - 58 edges
@@ -304,41 +322,41 @@
 10. `detect_domain()` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `selectMovers()` --indirect_call--> `m()`  [INFERRED]
+  convex/playerMath.ts → src/lib/components/cup/CupPosterExport.svelte
+- `'value h'()` --calls--> `fmt()`  [INFERRED]
+  src/lib/components/FormTable.svelte → preview/Preview.svelte
 - `TestBm25CoreBehavior` --uses--> `BM25`  [INFERRED]
   .agents/skills/ui-ux-pro-max/scripts/tests/test_core.py → .agents/skills/design/scripts/cip/core.py
 - `TestDiagnosticsContracts` --uses--> `BM25`  [INFERRED]
   .agents/skills/ui-ux-pro-max/scripts/tests/test_core.py → .agents/skills/design/scripts/cip/core.py
 - `TestDomainDetection` --uses--> `BM25`  [INFERRED]
   .agents/skills/ui-ux-pro-max/scripts/tests/test_core.py → .agents/skills/design/scripts/cip/core.py
-- `TestPersistence` --uses--> `BM25`  [INFERRED]
-  .agents/skills/ui-ux-pro-max/scripts/tests/test_core.py → .agents/skills/design/scripts/cip/core.py
-- `TestReasoningMatch` --uses--> `BM25`  [INFERRED]
-  .agents/skills/ui-ux-pro-max/scripts/tests/test_core.py → .agents/skills/design/scripts/cip/core.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (285 total, 39 thin omitted)
+## Communities (306 total, 40 thin omitted)
 
 ### Community 0 - "compilerOptions"
 Cohesion: 0.07
 Nodes (28): DOM, DOM.Iterable, ES2022, src/**/*.d.ts, src/**/*.js, ./src/lib, src/**/*.svelte, src/**/*.ts (+20 more)
 
 ### Community 1 - "devDependencies"
-Cohesion: 0.12
-Nodes (17): autoprefixer, concurrently, devDependencies, autoprefixer, concurrently, svelte-check, @sveltejs/vite-plugin-svelte, tailwindcss (+9 more)
+Cohesion: 0.11
+Nodes (19): autoprefixer, concurrently, @edge-runtime/vm, devDependencies, autoprefixer, concurrently, @edge-runtime/vm, svelte (+11 more)
 
 ### Community 2 - "dependencies"
-Cohesion: 0.13
-Nodes (15): clsx, convex, dependencies, clsx, convex, lucide-svelte, tailwind-merge, @tauri-apps/plugin-process (+7 more)
+Cohesion: 0.12
+Nodes (17): clsx, convex, @fontsource/public-sans, dependencies, clsx, convex, @fontsource/public-sans, lucide-svelte (+9 more)
 
 ### Community 3 - "tauri.conf.json"
 Cohesion: 0.05
 Nodes (38): English, https://github.com/takoie/Atlantasy/releases/latest/download/latest.json, icons/128x128@2x.png, icons/128x128.png, icons/32x32.png, icons/icon.icns, icons/icon.ico, msi (+30 more)
 
-### Community 4 - "cip/generate.py"
-Cohesion: 0.23
-Nodes (13): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main(), Generate image using Gemini Nano Banana (native image generation) Supports two… (+5 more)
+### Community 4 - "Architecture Template — Tauri v2 + Svelte 5 + Convex Desktop App"
+Cohesion: 0.05
+Nodes (37): 10. Dependency bill of materials, 11. Bootstrapping a new app from this skeleton, 1. Stack at a glance, 2. Repository layout, 3.1 Entry chain, 3.2 Build tooling, 3.3 Styling & tokens, 3.4 Component organization (+29 more)
 
 ### Community 5 - "compilerOptions"
 Cohesion: 0.18
@@ -350,35 +368,35 @@ Nodes (24): core:default, core:window:allow-close, core:window:allow-hide, core:
 
 ### Community 7 - "validate_data.py"
 Cohesion: 0.08
-Nodes (46): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _catalog_date(), _check_app_interface_contract(), _check_catalog_contract() (+38 more)
+Nodes (45): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _catalog_date(), _check_app_interface_contract(), _check_catalog_contract() (+37 more)
 
 ### Community 8 - "server.cjs"
 Cohesion: 0.06
 Nodes (55): bootstrapPage(), brandMarkup(), broadcast(), browserLauncherForPlatform(), chmodOwnerOnly(), clients, companionUrl(), computeAcceptKey() (+47 more)
 
-### Community 9 - "chat.ts"
-Cohesion: 0.25
-Nodes (5): deleteMessage, editMessage, getMessages, getUnreadCount, sendMessage
+### Community 9 - "test_data_contracts.py"
+Cohesion: 0.11
+Nodes (11): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), Return deterministic mutations and an audit trail; never execute data., Parse the canonical condition -> action-array representation., _validate_action(), split_values(), style_identities() (+3 more)
 
-### Community 10 - "download_and_launch_installer"
-Cohesion: 0.33
-Nodes (5): AppHandle, Result, download_and_launch_installer(), greet(), String
+### Community 10 - "lib.rs"
+Cohesion: 0.23
+Nodes (11): AppHandle, AtomicU8, advance_startup(), download_and_launch_installer(), greet(), Result, String, run() (+3 more)
 
-### Community 11 - "dataModel.d.ts"
-Cohesion: 0.33
-Nodes (4): DataModel, Doc, Id, TableNames
+### Community 11 - "syncWrites.test.ts"
+Cohesion: 0.12
+Nodes (8): api, DataModel, Doc, Id, TableNames, modules, credentials, modules
 
-### Community 14 - "server.d.ts"
-Cohesion: 0.29
-Nodes (6): ActionCtx, DatabaseReader, DatabaseWriter, Env, MutationCtx, QueryCtx
+### Community 14 - "fixtures.rs"
+Cohesion: 0.26
+Nodes (14): Client, Option, Fixture, get_fixtures(), read(), reads_fpl_schedule(), Round, Result (+6 more)
 
 ### Community 15 - "gray"
 Cohesion: 0.05
 Nodes (53): $type, $value, $type, $value, $type, $value, $type, $value (+45 more)
 
-### Community 16 - "BM25"
-Cohesion: 0.16
-Nodes (13): BM25, detect_domain(), _load_csv(), Load CSV and return list of dicts, Core search function using BM25, Auto-detect the most relevant domain from query, Main search function with auto-domain detection, BM25 ranking algorithm for text search (+5 more)
+### Community 16 - "md"
+Cohesion: 0.67
+Nodes (4): $type, $value, md, md
 
 ### Community 17 - "Tailwind CSS Utility Reference"
 Cohesion: 0.05
@@ -405,8 +423,8 @@ Cohesion: 0.06
 Nodes (34): $type, $value, $type, $value, $type, $value, $type, $value (+26 more)
 
 ### Community 28 - "search_stack"
-Cohesion: 0.09
-Nodes (11): _exact_stack_identifier(), _project_row(), Resolve a standalone API identifier even when its BM25 IDF is low., Search stack-specific guidelines, search_stack(), _valid_max_results(), TestDiagnosticsContracts, _rows() (+3 more)
+Cohesion: 0.10
+Nodes (10): _exact_stack_identifier(), _project_row(), Resolve a standalone API identifier even when its BM25 IDF is low., Search stack-specific guidelines, search_stack(), _valid_max_results(), _rows(), TestNativeDesktopStackFreshness (+2 more)
 
 ### Community 29 - "Form & Input Components"
 Cohesion: 0.06
@@ -428,9 +446,9 @@ Nodes (30): Accessibility, Base System, Best Practices, Clean & Modern, Common F
 Cohesion: 0.06
 Nodes (29): Common Rationalizations, Debugging Integration, Example: Bug Fix, Final Rule, Good Tests, GREEN - Minimal Code, Overview, Red Flags - STOP and Start Over (+21 more)
 
-### Community 34 - "test_data_contracts.py"
-Cohesion: 0.11
-Nodes (7): read_rows(), split_values(), style_identities(), TestGeneratedCatalogContract, TestLandingAndStackContract, TestReasoningContract, TestStyleIdentityContract
+### Community 34 - "DesignSystemGenerator"
+Cohesion: 0.17
+Nodes (6): DesignSystemGenerator, Generates design system recommendations from aggregated searches., Load reasoning rules from CSV., TestReasoningMatch, read_rows(), TestReasoningContract
 
 ### Community 35 - "Logo Usage Rules"
 Cohesion: 0.07
@@ -448,17 +466,17 @@ Nodes (28): Accordion, Alert, ARIA Labels, Checkbox and Radio, Color Contrast, C
 Cohesion: 0.07
 Nodes (15): Test adding colors multiple times., Test adding full color palette., Test adding custom breakpoints., Test TailwindConfigGenerator class., Test generating TypeScript configuration., Test generating config with plugins., Test validating config with no content paths., Test validating config with empty theme extensions. (+7 more)
 
-### Community 39 - "test_design_system_mode.py"
-Cohesion: 0.12
-Nodes (14): _contrast_ratio(), _derive_dark_palette(), _palette_is_dark(), WCAG relative luminance of a #RRGGBB string, or None if unparseable., True when a colors.csv row's Background is a dark surface., WCAG contrast ratio for two hex colors, or None if either is invalid., Keep product brand tokens while deriving accessible dark surfaces., Pick the highest-ranked palette matching the resolved mode. Only the dark case… (+6 more)
+### Community 39 - "players.ts"
+Cohesion: 0.09
+Nodes (23): getState, saveState, tick, crons, FPL_HEADERS, internal, internalAction, internalMutation (+15 more)
 
 ### Community 40 - "html-token-validator.py"
 Cohesion: 0.14
 Nodes (24): get_context(), is_allowed_exception(), is_allowed_rgba(), is_inside_block(), load_css_variables(), main(), print_result(), print_summary() (+16 more)
 
 ### Community 41 - "scripts/core.py"
-Cohesion: 0.11
-Nodes (27): _contains_phrase(), _domain_keywords(), _file_signature(), _get_bm25(), _load_csv(), _load_csv_snapshot(), _load_product_keywords(), _load_rows_or_empty() (+19 more)
+Cohesion: 0.12
+Nodes (25): _contains_phrase(), _domain_keywords(), _file_signature(), _get_bm25(), _load_csv(), _load_csv_snapshot(), _load_product_keywords(), _load_rows_or_empty() (+17 more)
 
 ### Community 42 - "search"
 Cohesion: 0.12
@@ -481,8 +499,8 @@ Cohesion: 0.08
 Nodes (24): Apparel, Business Card, Car/Sedan, CIP Deliverable Guide, Core Identity, Digital Assets, Email Signature, Envelope (+16 more)
 
 ### Community 47 - "BM25"
-Cohesion: 0.15
-Nodes (15): BM25, detect_domain(), _load_csv(), Load CSV and return list of dicts, Core search function using BM25, Auto-detect the most relevant domain from query, Main search function with auto-domain detection, Search across all domains and combine results (+7 more)
+Cohesion: 0.12
+Nodes (19): BM25, detect_domain(), _load_csv(), Load CSV and return list of dicts, Core search function using BM25, Auto-detect the most relevant domain from query, Main search function with auto-domain detection, Search across all domains and combine results (+11 more)
 
 ### Community 48 - "States and Variants"
 Cohesion: 0.08
@@ -496,9 +514,9 @@ Nodes (24): Accessibility Patterns, Alternative: Tailwind-Only Setup, Best Pract
 Cohesion: 0.08
 Nodes (23): Art Direction Styles (Reuse from Banner), Color & Contrast, Design Best Practices, HTML Design Rules, HTML Template Structure, Option A: Chrome Headless CLI (Recommended — zero dependencies), Option B: chrome-devtools skill, Option C: Playwright script (+15 more)
 
-### Community 51 - "design_system.py"
-Cohesion: 0.12
-Nodes (23): ansi_ljust(), _detect_page_type(), format_ascii_box(), format_master_md(), format_page_override_md(), _generate_intelligent_overrides(), hex_to_ansi(), persist_design_system() (+15 more)
+### Community 51 - ".generate"
+Cohesion: 0.14
+Nodes (8): Execute searches across multiple domains., Find matching reasoning rule for a category., Apply reasoning rules to search results., Select best matching result based on priority keywords., Extract results list from search result dict., Generate complete design system recommendation. variance/motion/density are…, Bucket a 1-10 dial value into its tier config. Returns None if value is None., _resolve_dial()
 
 ### Community 52 - "Design System"
 Cohesion: 0.09
@@ -509,8 +527,8 @@ Cohesion: 0.09
 Nodes (22): @apply Directive, Best Practices, Color Customization, Complete Tailwind Config, Configuration Examples, Content Configuration, Custom Color Palette, Custom Font Sizes (+14 more)
 
 ### Community 54 - "Convex guidelines"
-Cohesion: 0.09
-Nodes (22): Action guidelines, Authentication guidelines, Component guidelines, Convex guidelines, Cron guidelines, File storage guidelines, Full text search guidelines, Function calling (+14 more)
+Cohesion: 0.08
+Nodes (23): Action guidelines, Authentication guidelines, Component guidelines, Convex guidelines, Cron guidelines, File storage guidelines, Full text search guidelines, Function calling (+15 more)
 
 ### Community 55 - "Visual Companion Guide"
 Cohesion: 0.10
@@ -537,8 +555,8 @@ Cohesion: 0.10
 Nodes (11): Generate Tailwind CSS configuration files., Add full color palette (50-950 shades) for a base color. Args: name: Color name…, TailwindConfigGenerator, Test adding custom fonts., Test adding custom spacing., Test that adding same plugin twice doesn't duplicate., Test initialization for JavaScript config., Test initialization with different frameworks. (+3 more)
 
 ### Community 61 - "auth.ts"
-Cohesion: 0.14
-Nodes (18): claimMyFplTeam, generateAvatarUploadUrl, getUser, listUsers, loginOrRegister, registerWithInvite, saveUploadedAvatar, setUserRole (+10 more)
+Cohesion: 0.08
+Nodes (35): createArticle, deleteArticle, generateArticleUploadUrl, likeArticle, listArticles, saveArticleUploadedImage, toggleArchiveArticle, togglePinArticle (+27 more)
 
 ### Community 62 - "Asset Organization Guide"
 Cohesion: 0.11
@@ -628,21 +646,21 @@ Nodes (15): Common Rationalizations, Overview, Phase 1: Root Cause Investigation
 Cohesion: 0.17
 Nodes (8): main(), Add all available shadcn/ui components. Args: overwrite: If True, overwrite…, List installed components. Returns: Tuple of (success, message with component…, Check if shadcn is initialized in project. Returns: True if components.json…, Get list of already installed components. Returns: List of installed component…, Read shadcn version from project package.json; fall back to a pinned default., Add shadcn/ui components. Args: components: List of component names to add…, Tests for shadcn_add.py
 
-### Community 84 - "test_core.py"
-Cohesion: 0.14
-Nodes (8): format_markdown(), generate_design_system(), Format design system as markdown., Main entry point for design system generation. Args: query: Search query (e.g.,…, format_output(), Format results for Claude consumption (token-optimized), TestBm25CoreBehavior, TestPersistence
+### Community 84 - "Preview.svelte"
+Cohesion: 0.07
+Nodes (28): activeEntry, bestRoom, changes, deadline, delayed, facts, fetchDeadline, fmt() (+20 more)
 
 ### Community 86 - "Persuasion Principles for Skill Design"
 Cohesion: 0.12
 Nodes (15): 1. Authority, 2. Commitment, 3. Scarcity, 4. Social Proof, 5. Unity, 6. Reciprocity, 7. Liking, Ethical Use (+7 more)
 
-### Community 87 - "admin.ts"
-Cohesion: 0.12
-Nodes (15): adminLinkUserTeam, createInviteCode, createManualUser, declareMonthWinner, deleteAllUsers, deleteInviteCode, deleteUser, getInviteCodes (+7 more)
+### Community 87 - "cupScoring.ts"
+Cohesion: 0.13
+Nodes (23): groupQualifierOrder(), advanceFromMatch(), calculateGameweekForActiveCups(), calculateRound(), Cup, fillQualifiers(), isLocked(), Match (+15 more)
 
 ### Community 88 - "cups.ts"
-Cohesion: 0.12
-Nodes (9): advanceMatchManually, calculateCupRoundScores, createCupWithBracket, deleteCup, getActiveCup, getCupDetails, listCups, updateCupSettings (+1 more)
+Cohesion: 0.11
+Nodes (19): advanceMatchManually, autoCalculateForGameweek, calculateCupRoundScores, createCupWithBracket, deleteCup, getActiveCup, getCupDetails, listCups (+11 more)
 
 ### Community 89 - "CIP Design Reference"
 Cohesion: 0.13
@@ -665,16 +683,16 @@ Cohesion: 0.13
 Nodes (14): AIDA (Attention-Interest-Desire-Action), Before-After-Bridge, Contrast Patterns, Copywriting Formulas, Core Formulas, Cost of Inaction, FAB (Features-Advantages-Benefits), Formula-to-Slide Mapping (+6 more)
 
 ### Community 94 - "BM25"
-Cohesion: 0.33
-Nodes (3): BM25, BM25 ranking algorithm for text search, TestTokenizer
+Cohesion: 0.19
+Nodes (7): BM25, BM25 ranking algorithm for text search, Lowercase, normalize synonyms, split, remove punctuation, filter stopwords, Build BM25 index from documents, Suggest complete public identities so a retry can bypass score thresholds., _suggest_identities(), TestTokenizer
 
 ### Community 95 - "detect_domain"
 Cohesion: 0.23
 Nodes (3): detect_domain(), Auto-detect the most relevant domain from query. Matches are weighted by…, TestDomainDetection
 
-### Community 96 - ".generate"
-Cohesion: 0.16
-Nodes (8): _filter_anti_patterns_for_mode(), Drop "avoid dark mode" advice once dark mode is the resolved answer., Execute searches across multiple domains., Extract results list from search result dict., Generate complete design system recommendation. variance/motion/density are…, Bucket a 1-10 dial value into its tier config. Returns None if value is None., _resolve_dial(), TestAntiPatternGating
+### Community 96 - "_select_palette_for_mode"
+Cohesion: 0.22
+Nodes (7): _contrast_ratio(), _derive_dark_palette(), WCAG contrast ratio for two hex colors, or None if either is invalid., Keep product brand tokens while deriving accessible dark surfaces., Pick the highest-ranked palette matching the resolved mode. Only the dark case…, _select_palette_for_mode(), TestPaletteSelection
 
 ### Community 97 - "Using Git Worktrees"
 Cohesion: 0.13
@@ -685,8 +703,8 @@ Cohesion: 0.13
 Nodes (15): Code Examples, Common Rationalizations for Skipping Testing, Directory Structure, Discovery Workflow, Flowchart Usage, Match the Form to the Failure, Overview, Skill Creation Checklist (TDD Adapted) (+7 more)
 
 ### Community 99 - "rooms.ts"
-Cohesion: 0.13
-Nodes (14): assignTeamToRoom, batchSaveRoomAssignments, clearAllRoomAssignments, createRoom, deleteRoom, getAllFplTeams, getIndividualLeaderboard, getLeaderboard (+6 more)
+Cohesion: 0.10
+Nodes (18): assignTeamToRoom, batchSaveRoomAssignments, clearAllRoomAssignments, createRoom, deleteRoom, getAllFplTeams, getIndividualLeaderboard, getLeaderboard (+10 more)
 
 ### Community 100 - "Banner Design - Multi-Format Creative Banner System"
 Cohesion: 0.14
@@ -732,9 +750,9 @@ Nodes (8): Handle shadcn/ui component installation., ShadcnInstaller, Test addin
 Cohesion: 0.29
 Nodes (8): $type, $value, $type, $value, radius, default, full, default
 
-### Community 111 - "parse_decision_rules"
-Cohesion: 0.27
-Nodes (6): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), Return deterministic mutations and an audit trail; never execute data., Parse the canonical condition -> action-array representation., _validate_action()
+### Community 111 - "_palette_is_dark"
+Cohesion: 0.18
+Nodes (7): _palette_is_dark(), WCAG relative luminance of a #RRGGBB string, or None if unparseable., True when a colors.csv row's Background is a dark surface., _relative_luminance(), The exact reproduction from issue #428., TestEndToEndCoherence, TestLuminance
 
 ### Community 112 - "update.md"
 Cohesion: 0.15
@@ -761,12 +779,12 @@ Cohesion: 0.15
 Nodes (12): 10. Charts & Data (LOW), 1. Accessibility (CRITICAL), 2. Touch & Interaction (CRITICAL), 3. Performance (HIGH), 4. Style Selection (HIGH), 5. Layout & Responsive (HIGH), 6. Typography & Color (MEDIUM), 7. Animation (MEDIUM) (+4 more)
 
 ### Community 118 - "Testing Skills With Subagents"
-Cohesion: 0.04
-Nodes (41): Codex App Finishing, Environment Detection, Model routing on spawns, Subagent dispatch requires multi-agent support, Waiting on children, Additional Gemini CLI tools, Gemini CLI Tool Mapping, Instructions file (+33 more)
+Cohesion: 0.15
+Nodes (13): Common Mistakes (Same as TDD), GREEN Phase: Write Minimal Skill (Make It Pass), Meta-Testing (When GREEN Isn't Working), Overview, Quick Reference (TDD Cycle), Real-World Impact, RED Phase: Baseline Testing (Watch It Fail), TDD Mapping for Skill Testing (+5 more)
 
 ### Community 119 - "App.svelte"
-Cohesion: 0.05
-Nodes (14): components, isRoom1Winner, isRoom2Winner, room2Teams, handleAdvanceMatch(), handleCalculateCurrentRound(), undefeatedRoomsCount, hasAnyWinner (+6 more)
+Cohesion: 0.10
+Nodes (4): hasAnyWinner, resolvedSoloWinner, app, target
 
 ### Community 120 - "Primitive Tokens"
 Cohesion: 0.17
@@ -788,9 +806,9 @@ Nodes (11): Applying the Pattern, Defense-in-Depth Validation, Example from Sess
 Cohesion: 0.20
 Nodes (8): Tests for tailwind_config_gen.py, Reduce a generated TS/JS config to a bare assignable object so it can be handed…, Regression guard for the missing-comma bug between the ``theme`` block and…, The property preceding ``plugins`` must end with a comma (pure-Python check, so…, The emitted config parses as valid JS via ``node --check``., _strip_to_object(), TestGeneratedConfigIsValidJs, parametrize
 
-### Community 125 - "_style_is_dark_primary"
-Cohesion: 0.21
-Nodes (7): _query_wants_dark(), True when a styles.csv row describes itself as dark-first., True when the query explicitly asks for a dark theme., Resolve the mode the rest of the output has to agree with., _resolve_color_mode(), _style_is_dark_primary(), TestModeResolution
+### Community 125 - "admin.ts"
+Cohesion: 0.10
+Nodes (19): adminClearChat, adminLinkUserTeam, createInviteCode, createManualUser, declareMonthWinner, deleteAllUsers, deleteInviteCode, deleteUser (+11 more)
 
 ### Community 126 - "Writing Plans"
 Cohesion: 0.17
@@ -800,13 +818,13 @@ Nodes (11): Bite-Sized Task Granularity, Execution Handoff, File Structure, No P
 Cohesion: 0.17
 Nodes (12): Advanced: Skills with executable code, [Analysis Title], Anti-patterns to avoid, Avoid offering too many options, Avoid Windows-style paths, Conditional workflow pattern, Examples pattern, Executive summary (+4 more)
 
-### Community 128 - "articles.ts"
-Cohesion: 0.17
-Nodes (11): createArticle, deleteArticle, generateArticleUploadUrl, likeArticle, listArticles, saveArticleUploadedImage, toggleArchiveArticle, togglePinArticle (+3 more)
+### Community 128 - "AdminModal.svelte"
+Cohesion: 0.09
+Nodes (17): cell(), colTitles(), columnTitle(), finalBand, fitContent(), groupLetters, losersBand, m() (+9 more)
 
 ### Community 129 - "scripts"
-Cohesion: 0.17
-Nodes (12): scripts, build, build:exe, check, convex:dev, dev, dev:desktop, dev:web (+4 more)
+Cohesion: 0.15
+Nodes (13): scripts, build, build:exe, check, convex:dev, dev, dev:desktop, dev:web (+5 more)
 
 ### Community 130 - "Core Visual Elements"
 Cohesion: 0.18
@@ -837,8 +855,8 @@ Cohesion: 0.18
 Nodes (11): Avoid assuming tools are installed, Create verifiable intermediate outputs, MCP tool references, Next steps, Package dependencies, Returns: "OK" or lists conflicts, Runtime environment, Technical notes (+3 more)
 
 ### Community 137 - "fpl.ts"
-Cohesion: 0.18
-Nodes (10): fetchFplLeagueStandings, fetchLiveTeamSquad, fetchNextDeadline, FPL_HEADERS, saveLiveFplSyncResult, seedDefaultData, syncLiveFplData, api (+2 more)
+Cohesion: 0.09
+Nodes (27): changedFields(), hasChanges(), fetchFplLeagueStandings, fetchLiveTeamSquad, fetchNextDeadline, getSyncAccess, LiveSyncResult, mapInBatches() (+19 more)
 
 ### Community 138 - "Agent Configuration"
 Cohesion: 0.20
@@ -900,9 +918,9 @@ Nodes (9): Common Failures, Key Patterns, Overview, Rationalization Prevention, 
 Cohesion: 0.20
 Nodes (10): Avoid deeply nested references, Naming conventions, Pattern 1: High-level guide with references, Pattern 2: Domain-specific organization, Pattern 3: Conditional details, Progressive disclosure patterns, Skill structure, Structure longer reference files with table of contents (+2 more)
 
-### Community 153 - "DesignSystemGenerator"
-Cohesion: 0.17
-Nodes (7): DesignSystemGenerator, Generates design system recommendations from aggregated searches., Load reasoning rules from CSV., Find matching reasoning rule for a category., Apply reasoning rules to search results., Select best matching result based on priority keywords., TestReasoningMatch
+### Community 153 - "design_system.py"
+Cohesion: 0.10
+Nodes (25): ansi_ljust(), _detect_page_type(), format_ascii_box(), format_master_md(), format_page_override_md(), _generate_intelligent_overrides(), hex_to_ansi(), persist_design_system() (+17 more)
 
 ### Community 154 - "helper.js"
 Cohesion: 0.42
@@ -936,17 +954,13 @@ Nodes (7): Build Flow, Checklist, Default Approach, Package Exports, Packaged Co
 Cohesion: 0.29
 Nodes (8): padding-x, input, $type, $value, focus-ring, padding-x, $type, $value
 
-### Community 162 - "padding-y"
-Cohesion: 0.67
-Nodes (4): padding-y, padding-y, $type, $value
-
 ### Community 163 - "._generate_javascript"
 Cohesion: 0.29
 Nodes (4): Generate TypeScript configuration., Generate JavaScript configuration., Format plugins array for config. Validates each plugin name against a strict…, Add indentation to JSON string.
 
-### Community 164 - "get_cip_brief"
-Cohesion: 0.29
-Nodes (9): get_cip_brief(), Generate a comprehensive CIP brief for a brand, generate_html(), get_deliverable_info(), get_image_base64(), main(), Convert image to base64 for embedding in HTML, Extract deliverable type from filename and get info (+1 more)
+### Community 164 - "playerMath.ts"
+Cohesion: 0.19
+Nodes (18): detectPriceChange(), formatPrice(), Mover, num(), overUnder(), pointsPerMillion(), POSITION_LABELS, priceDirection() (+10 more)
 
 ### Community 165 - "stop-server.sh"
 Cohesion: 0.43
@@ -964,17 +978,13 @@ Nodes (6): Animation Classes, Background Images, Base Structure, Chart.js Integr
 Cohesion: 0.29
 Nodes (6): Animation Classes, Background Images, Base Structure, Chart.js Integration, CSS Variables Reference, HTML Slide Template
 
-### Community 169 - "md"
-Cohesion: 0.67
-Nodes (4): $type, $value, md, md
-
 ### Community 170 - "Hermes Agent Tool Mapping"
 Cohesion: 0.29
 Nodes (6): Hermes Agent Tool Mapping, Instructions file, Invoking a skill, Subagent dispatch, Task tracking, Tools
 
-### Community 171 - "destructive"
-Cohesion: 0.67
-Nodes (3): destructive, $type, $value
+### Community 171 - "lg"
+Cohesion: 0.60
+Nodes (5): lg, $type, $value, lg, lg
 
 ### Community 172 - "⚡ Rask 1-2-3 Guide"
 Cohesion: 0.29
@@ -1008,9 +1018,9 @@ Nodes (6): sm, shadow, sm, sm, $type, $value
 Cohesion: 0.33
 Nodes (5): References (Knowledge Base), Routing, Slides, Subcommands, When to Use
 
-### Community 180 - "_suggest_identities"
-Cohesion: 0.25
-Nodes (8): _exact_row_identity(), Suggest complete public identities so a retry can bypass score thresholds., Return non-empty public identities from ordinary and alias fields., Resolve an explicit style identity without opening generic variant ranking., Return one row whose stable public identity exactly matches the query., _row_identities(), _style_identity(), _suggest_identities()
+### Community 180 - "_row_identities"
+Cohesion: 0.33
+Nodes (6): _exact_row_identity(), Return non-empty public identities from ordinary and alias fields., Resolve an explicit style identity without opening generic variant ranking., Return one row whose stable public identity exactly matches the query., _row_identities(), _style_identity()
 
 ### Community 181 - "using-superpowers/SKILL.md"
 Cohesion: 0.33
@@ -1040,9 +1050,9 @@ Nodes (5): $type, $value, border, border, border
 Cohesion: 0.60
 Nodes (5): radius, radius, radius, $type, $value
 
-### Community 188 - "lg"
-Cohesion: 0.60
-Nodes (5): lg, $type, $value, lg, lg
+### Community 188 - "api.js"
+Cohesion: 0.08
+Nodes (19): components, team(), facts, monthRounds, topRoom, winner, colors, peak (+11 more)
 
 ### Community 189 - "Pressure Test 1: Emergency Production Fix"
 Cohesion: 0.40
@@ -1072,13 +1082,17 @@ Nodes (5): Discipline-Enforcing Skills (rules/requirements), Pattern Skills (men
 Cohesion: 0.40
 Nodes (5): GREEN: Write Minimal Skill, Micro-Test Wording Before Full Scenarios, RED-GREEN-REFACTOR for Skills, RED: Write Failing Test (Baseline), REFACTOR: Close Loopholes
 
+### Community 196 - "cupEngine.ts"
+Cohesion: 0.22
+Nodes (18): asQualifierSlots(), buildCupPlan(), circleFixtures(), CupPlan, doubleElimination(), fullDoubleBracket(), log2(), luckyLoser() (+10 more)
+
 ### Community 197 - "package.json"
 Cohesion: 0.40
 Nodes (4): name, private, type, version
 
-### Community 198 - "cip/search.py"
-Cohesion: 0.36
-Nodes (7): Search across all domains and combine results, search_all(), format_brief(), format_results(), main(), Format search results for display, Format CIP brief for display
+### Community 198 - "squadTypes.ts"
+Cohesion: 0.14
+Nodes (10): PlayerRow, #snippet(), armband(), CHIP_LABELS, POSITION_NAMES, SquadFixture, SquadLoadState, SquadPlayer (+2 more)
 
 ### Community 199 - "⚽ Atlantasy Desktop"
 Cohesion: 0.40
@@ -1208,9 +1222,21 @@ Nodes (3): Generate Convex tests, Rules, Workflow
 Cohesion: 0.50
 Nodes (3): Prove a feature works — seed, drive, assert, Rules, Workflow
 
-### Community 234 - "none"
-Cohesion: 0.67
-Nodes (4): $type, $value, none, none
+### Community 231 - "CupView.svelte"
+Cohesion: 0.10
+Nodes (13): match(), cleanRoundTitle, isRoom1Winner, isRoom2Winner, room2Teams, bracket, handleAdvanceMatch(), podium (+5 more)
+
+### Community 232 - "autoSyncLogic.ts"
+Cohesion: 0.20
+Nodes (12): AutoSyncDecision, AutoSyncStage, decideAutoSync(), EventLite, FixtureLite, isRoundFinal(), lastKickoffMs(), morningSyncMs() (+4 more)
+
+### Community 233 - "RoomPosterExport.svelte"
+Cohesion: 0.29
+Nodes (5): fitContent(), isCriticallyScaled, isScaled, periodLabel, printPoster()
+
+### Community 234 - "formWindow.ts"
+Cohesion: 0.47
+Nodes (4): formScores(), formWindow(), Period, season
 
 ### Community 236 - "Pi Tool Mapping"
 Cohesion: 0.50
@@ -1236,53 +1262,113 @@ Nodes (4): File Organization, Self-Contained Skill, Skill with Heavy Reference, 
 Cohesion: 0.50
 Nodes (4): Pattern, Reference, Skill Types, Technique
 
+### Community 242 - "squadMath.ts"
+Cohesion: 0.24
+Nodes (9): AutoSub, displayedPoints(), RawPick, ResolvedPick, resolveSquad(), SquadContext, alwaysPlayed, pick() (+1 more)
+
 ### Community 243 - "xl"
 Cohesion: 0.67
 Nodes (4): xl, xl, $type, $value
 
-### Community 248 - "destructive-foreground"
-Cohesion: 0.67
-Nodes (3): destructive-foreground, $type, $value
-
-### Community 249 - "muted"
+### Community 248 - "muted"
 Cohesion: 0.67
 Nodes (3): muted, $type, $value
+
+### Community 249 - "Fixtures.svelte"
+Cohesion: 0.18
+Nodes (7): data, load(), chosen, error, logo, select(), match()
 
 ### Community 250 - "primary-foreground"
 Cohesion: 0.67
 Nodes (3): primary-foreground, $type, $value
 
-### Community 251 - "ring"
+### Community 251 - "BM25"
+Cohesion: 0.07
+Nodes (42): BM25, detect_domain(), get_cip_brief(), _load_csv(), Load CSV and return list of dicts, Core search function using BM25, Auto-detect the most relevant domain from query, Main search function with auto-domain detection (+34 more)
+
+### Community 252 - "Kickoff.svelte"
+Cohesion: 0.10
+Nodes (8): ball, flight, impact, reveal, scale, settle, swing, title
+
+### Community 254 - "codex-tools.md"
+Cohesion: 0.22
+Nodes (5): Codex App Finishing, Environment Detection, Model routing on spawns, Subagent dispatch requires multi-agent support, Waiting on children
+
+### Community 256 - "test_design_system_mode.py"
+Cohesion: 0.15
+Nodes (10): _filter_anti_patterns_for_mode(), _query_wants_dark(), True when a styles.csv row describes itself as dark-first., True when the query explicitly asks for a dark theme., Resolve the mode the rest of the output has to agree with., Drop "avoid dark mode" advice once dark mode is the resolved answer., _resolve_color_mode(), _style_is_dark_primary() (+2 more)
+
+### Community 257 - "Gemini CLI Tool Mapping"
+Cohesion: 0.29
+Nodes (7): Additional Gemini CLI tools, Gemini CLI Tool Mapping, Instructions file, Parallel dispatch, Personal skills directory, Prompt filling, Subagent support
+
+### Community 283 - "REFACTOR Phase: Close Loopholes (Stay Green)"
+Cohesion: 0.29
+Nodes (7): 1. Explicit Negation in Rules, 2. Entry in Rationalization Table, 3. Red Flag Entry, 4. Update description, Plugging Each Hole, Re-verify After Refactoring, REFACTOR Phase: Close Loopholes (Stay Green)
+
+### Community 284 - "VERIFY GREEN: Pressure Testing"
+Cohesion: 0.40
+Nodes (5): Key Elements of Good Scenarios, Pressure Types, Testing Setup, VERIFY GREEN: Pressure Testing, Writing Pressure Scenarios
+
+### Community 286 - "UpdateModal.svelte"
+Cohesion: 0.22
+Nodes (5): ball, dots, play(), resume(), update()
+
+### Community 288 - "convex.svelte.ts"
+Cohesion: 0.12
+Nodes (11): changesQuery, clubs, lastError, now, players, refreshAction, syncedAt, syncStatusQuery (+3 more)
+
+### Community 289 - "Example: TDD Skill Bulletproofing"
+Cohesion: 0.50
+Nodes (4): Example: TDD Skill Bulletproofing, Initial Test (Failed), Iteration 1 - Add Counter, Iteration 2 - Add Foundational Principle
+
+### Community 290 - "padding-y"
+Cohesion: 0.67
+Nodes (4): padding-y, padding-y, $type, $value
+
+### Community 296 - "test_core.py"
+Cohesion: 0.14
+Nodes (7): format_markdown(), generate_design_system(), Format design system as markdown., Main entry point for design system generation. Args: query: Search query (e.g.,…, TestBm25CoreBehavior, TestDiagnosticsContracts, TestPersistence
+
+### Community 306 - "destructive-foreground"
+Cohesion: 0.67
+Nodes (3): destructive-foreground, $type, $value
+
+### Community 307 - "destructive"
+Cohesion: 0.67
+Nodes (3): destructive, $type, $value
+
+### Community 308 - "ring"
 Cohesion: 0.67
 Nodes (3): ring, $type, $value
 
-### Community 252 - "secondary-foreground"
+### Community 309 - "secondary-foreground"
 Cohesion: 0.67
 Nodes (3): secondary-foreground, $type, $value
 
-### Community 285 - "@tauri-apps/api/core"
-Cohesion: 0.18
-Nodes (4): format_output(), generate_design_brief(), Format results for Claude consumption (token-optimized), Generate a comprehensive logo design brief based on query
+### Community 311 - "none"
+Cohesion: 0.67
+Nodes (4): $type, $value, none, none
 
 ## Knowledge Gaps
-- **1663 isolated node(s):** `crypto`, `http`, `fs`, `path`, `OPCODES` (+1658 more)
+- **1837 isolated node(s):** `crypto`, `http`, `fs`, `path`, `OPCODES` (+1832 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `search()` connect `search` to `.generate`, `validate_data.py`, `scripts/core.py`, `design_system.py`, `_suggest_identities`, `test_core.py`, `test_text_layout_resilience.py`, `search_stack`, `_normalize`, `detect_domain`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
-- **Why does `primitive` connect `primitive` to `radius`, `gray`, `fontSize`, `shadow`, `design-tokens-starter.json`, `spacing`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
-- **Why does `DesignSystemGenerator` connect `DesignSystemGenerator` to `.generate`, `test_data_contracts.py`, `test_design_system_mode.py`, `search`, `design_system.py`, `test_core.py`, `search_stack`, `_style_is_dark_primary`, `BM25`, `detect_domain`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
+- **Why does `search()` connect `search` to `validate_data.py`, `test_core.py`, `scripts/core.py`, `.generate`, `_row_identities`, `test_text_layout_resilience.py`, `design_system.py`, `search_stack`, `_normalize`, `BM25`, `detect_domain`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `DesignSystemGenerator` connect `DesignSystemGenerator` to `test_design_system_mode.py`, `_select_palette_for_mode`, `test_core.py`, `test_data_contracts.py`, `search`, `TestGeneratedCatalogContract`, `_palette_is_dark`, `.generate`, `design_system.py`, `BM25`, `detect_domain`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+- **Why does `devDependencies` connect `devDependencies` to `package.json`, `@sveltejs/vite-plugin-svelte`, `@tauri-apps/cli`, `vite`, `convex-test`, `postcss`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `TailwindConfigGenerator` (e.g. with `TestGeneratedConfigIsValidJs` and `TestTailwindConfigGenerator`) actually correct?**
   _`TailwindConfigGenerator` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 16 inferred relationships involving `DesignSystemGenerator` (e.g. with `TestBm25CoreBehavior` and `TestDiagnosticsContracts`) actually correct?**
   _`DesignSystemGenerator` has 16 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `crypto`, `http`, `fs` to the rest of the system?**
-  _1663 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1837 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._

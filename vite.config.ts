@@ -9,6 +9,10 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(async () => ({
   plugins: [svelte()],
 
+  build: {
+    rollupOptions: { input: { main: 'index.html', splash: 'splash.html' } },
+  },
+
   resolve: {
     alias: {
       $lib: path.resolve(__dirname, './src/lib'),

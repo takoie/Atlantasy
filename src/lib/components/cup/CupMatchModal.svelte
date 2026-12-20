@@ -62,7 +62,7 @@
   >
     <!-- Modal Container -->
     <div
-      class="w-full max-w-4xl max-h-[90vh] bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
+      class="w-full max-w-4xl max-h-[90vh] bg-[var(--surface)] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
     >
       <!-- Header -->
       <div class="px-5 py-4 border-b border-white/10 bg-black/20 flex items-center justify-between shrink-0">

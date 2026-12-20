@@ -1,5 +1,40 @@
+mod fixtures;
 use std::io::Write;
 use tauri::{Emitter, Manager};
+use std::sync::atomic::{AtomicU8, Ordering};
+
+const MAIN_READY: u8 = 1;
+const INTRO_DONE: u8 = 2;
+const SHOWN: u8 = 4;
+
+#[derive(Default)]
+struct Startup(AtomicU8);
+
+fn advance_startup(app: &tauri::AppHandle, flag: u8) {
+    let state = app.state::<Startup>();
+    let ready = MAIN_READY | INTRO_DONE;
+    let flags = state.0.fetch_or(flag, Ordering::SeqCst) | flag;
+    if flags != ready || state.0.compare_exchange(ready, ready | SHOWN, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+        return;
+    }
+    if let Some(main) = app.get_webview_window("main") {
+        let _ = main.show();
+        let _ = main.set_focus();
+    }
+    if let Some(splash) = app.get_webview_window("splash") {
+        let _ = splash.close();
+    }
+}
+
+#[tauri::command]
+fn startup_ready(window: tauri::WebviewWindow) {
+    let flag = match window.label() {
+        "main" => MAIN_READY,
+        "splash" => INTRO_DONE,
+        _ => return,
+    };
+    advance_startup(window.app_handle(), flag);
+}
 
 #[tauri::command]
 fn greet(name: &str) -> String {
@@ -82,6 +117,7 @@ async fn download_and_launch_installer(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(Startup::default())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -102,9 +138,15 @@ pub fn run() {
                     let _ = window.center();
                 }
             }
+            // Recover if the splash webview fails to load or is closed early.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_secs(10));
+                advance_startup(&handle, MAIN_READY | INTRO_DONE);
+            });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![greet, download_and_launch_installer])
+        .invoke_handler(tauri::generate_handler![fixtures::get_fixtures, startup_ready, greet, download_and_launch_installer])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

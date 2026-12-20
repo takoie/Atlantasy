@@ -1,8 +1,9 @@
 <script lang="ts">
   import {
     X,
+    Settings,
+    Ticket,
     Shield,
-    KeyRound,
     ToggleLeft,
     ToggleRight,
     Trophy,
@@ -15,7 +16,6 @@
     RotateCcw,
     Trash2,
     Search,
-    Edit2,
     Pencil,
     Sparkles,
     Lock,
@@ -23,8 +23,6 @@
     Layers,
     GripVertical,
     Swords,
-    Calendar,
-    Flame,
     RefreshCw,
     CheckCircle2,
     Shirt,
@@ -47,6 +45,8 @@
 
   let {
     isOpen = false,
+    isConvexConnected = true,
+    communityEnabled = false,
     currentUser = null,
     settings = null,
     rooms = [],
@@ -63,19 +63,16 @@
       _assignments: any[],
       _clearUnassigned?: boolean,
     ) => {},
-    onClearAllAssignments = () => {},
     onCreateRoom = (_params: any) => {},
     onDeleteRoom = (_roomId: string) => {},
     onUpdateRoomName = (_roomId: string, _newName: string, _newTag?: string) => {},
     onUpdateTeamName = (_entryId: number, _newName: string) => {},
-    onStartNewSeason = (_params: any) => {},
     onSetUserRole = (_userId: string, _role: string) => {},
     onFetchFplLeague = async (_leagueId: number): Promise<any> => null,
     onLinkUserTeam = async (
       _targetUserId: string,
       _fplEntryId?: number,
     ): Promise<any> => null,
-    onWipeAllPreseededData = () => {},
     onDeleteAllUsers = () => {},
     onDeleteUser = (_userId: string) => {},
     onDeleteInviteCode = (_codeId: string) => {},
@@ -85,6 +82,8 @@
     onResetWinnerOverrides = async (_params: any): Promise<any> => null,
   }: {
     isOpen?: boolean;
+    isConvexConnected?: boolean;
+    communityEnabled?: boolean;
     currentUser?: any;
     settings?: any;
     rooms?: any[];
@@ -149,8 +148,6 @@
   let showManualGwOverride = $state(false);
 
   // Ny sesong form-state
-  let newSeasonName = $state(seasonFor());
-  let resetPointsCheckbox = $state(true);
 
   // Vinnerkåring state
   let winnerCategory = $state<"room" | "individual">("room");
@@ -728,33 +725,6 @@
   }
 
   // --- HTML5 Native Fallback Drag and Drop Handlers ---
-  function onDragStartHandler(
-    team: any,
-    sourceRoomId: string | null,
-    e: DragEvent,
-  ) {
-    activeDragTeam = team;
-    activeDragSourceRoomId = sourceRoomId;
-
-    if (e.dataTransfer) {
-      e.dataTransfer.effectAllowed = "move";
-      const payload = JSON.stringify({
-        entryId: team.entryId,
-        teamName: team.teamName,
-        managerName: team.managerName,
-        sourceRoomId,
-      });
-      e.dataTransfer.setData("text/plain", payload);
-      e.dataTransfer.setData("application/json", payload);
-    }
-  }
-
-  function onDragEndHandler() {
-    activeDragTeam = null;
-    activeDragSourceRoomId = null;
-    dragHoverTarget = null;
-  }
-
   function onDragOverHandler(targetId: string, e: DragEvent) {
     e.preventDefault();
     e.stopPropagation();
@@ -1002,7 +972,7 @@
         roomAssignments = { ...roomAssignments };
         confirmDialog.show = false;
         showSuccess(
-          "Alle rom er tømt. Trykk 'Lagre Rom-fordeling' for å lagre til databasen.",
+          "Alle rom er tømt. Trykk 'Lagre fordeling' for å lagre til databasen.",
         );
       },
     };
@@ -1010,7 +980,7 @@
 
   function handleAutoDistribute() {
     if (unassignedPool.length === 0) {
-      showSuccess("Ingen ufordelte spillere i poolen å fordele.");
+      showSuccess("Alle lag er fordelt.");
       return;
     }
     if (rooms.length === 0) return;
@@ -1148,7 +1118,7 @@
     showSuccess("Ny invitasjonskode generert!");
   }
 
-  function handleWinnerSubmit() {
+  async function handleWinnerSubmit() {
     if (winnerCategory === "room" && !selectedWinnerRoomId) {
       alert("Vennligst velg et vinnerrom!");
       return;
@@ -1158,26 +1128,32 @@
       return;
     }
 
-    onDeclareWinner({
-      monthKey: winningMonthName.toLowerCase(),
-      monthName: winningMonthName,
-      winnerType: winnerCategory,
-      winningRoomId:
-        winnerCategory === "room" ? (selectedWinnerRoomId as any) : undefined,
-      winnerName:
-        winnerCategory === "room"
-          ? rooms.find((r) => r._id === selectedWinnerRoomId)?.name ||
-            "Vinnerrom"
-          : winnerManagerName.trim(),
-      winnerTeamName:
-        winnerCategory === "individual" ? winnerTeamName.trim() : undefined,
-      winningScore: Number(winningScore),
-      content:
-        customWinnerMessage.trim() ||
-        (winnerCategory === "room"
-          ? `Gratulerer til ${rooms.find((r) => r._id === selectedWinnerRoomId)?.name} som månedens beste FPL-rom!`
-          : `Gratulerer til ${winnerManagerName.trim()} som månedens individuelle ener!`),
-    });
+    try {
+      await onDeclareWinner({
+        authorName: currentUser?.username || "Admin",
+        monthKey: winningMonthName.toLowerCase(),
+        monthName: winningMonthName,
+        winnerType: winnerCategory,
+        roomId:
+          winnerCategory === "room" ? (selectedWinnerRoomId as any) : undefined,
+        winnerName:
+          winnerCategory === "room"
+            ? rooms.find((r) => r._id === selectedWinnerRoomId)?.name ||
+              "Vinnerrom"
+            : winnerManagerName.trim(),
+        winnerTeamName:
+          winnerCategory === "individual" ? winnerTeamName.trim() : undefined,
+        score: Number(winningScore),
+        message:
+          customWinnerMessage.trim() ||
+          (winnerCategory === "room"
+            ? `Gratulerer til ${rooms.find((r) => r._id === selectedWinnerRoomId)?.name} som månedens beste FPL-rom!`
+            : `Gratulerer til ${winnerManagerName.trim()} som månedens individuelle ener!`),
+      });
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Kunne ikke lagre vinneren.");
+      return;
+    }
 
     showSuccess(
       `Kåret månedens ${winnerCategory === "room" ? "romvinner" : "solovinner"} for ${winningMonthName}!`,
@@ -1409,11 +1385,12 @@
     <div
       role="dialog"
       aria-modal="true"
-      class="w-[96vw] max-w-7xl h-[92vh] bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
+      aria-label="Administrasjon"
+      class="admin-panel w-[96vw] max-w-7xl h-[92vh] bg-[var(--surface)] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
     >
       <!-- Modal Header -->
       <div
-        class="px-5 py-4 border-b border-white/10 bg-black/20 flex items-center justify-between shrink-0"
+        class="control-head px-5 py-3 border-b border-white/10 flex items-center justify-between shrink-0"
       >
         <div class="flex items-center gap-3">
           <div
@@ -1423,21 +1400,20 @@
           </div>
           <div>
             <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span>Administrasjonspanel</span>
-              <span
-                class="text-[10px] px-2 py-0.5 rounded-full bg-[#9FE88D]/15 text-[#9FE88D] border border-[#9FE88D]/30 font-bold uppercase"
-              >
-                Admin
+              <span>Administrasjon</span>
+              <span class="flex items-center gap-1.5 text-xs font-medium text-[#AEB9CC]" title="Status for databasen">
+                <i class={`w-1.5 h-1.5 rounded-full ${isConvexConnected ? "bg-[#9FE88D]" : "bg-[#F4C152]"}`}></i>
+                {isConvexConnected ? "Database tilkoblet" : "Database frakoblet"}
               </span>
             </h2>
             <p class="text-xs text-[#AEB9CC]">
-              Administrer FPL-integrasjon, fordel lag i rom og kår månedsvinnere
+              {#if isAuthenticated}{rooms.length} rom · {users.length} {users.length===1?"bruker":"brukere"} · {unassignedPool.length} ledige lag{:else}Logg inn for å administrere ligaen{/if}
             </p>
           </div>
         </div>
 
         <button
-          onclick={onClose}
+          aria-label="Lukk administrasjon" onclick={onClose}
           class="p-2 rounded-xl bg-white/[0.04] hover:bg-white/10 text-[#AEB9CC] hover:text-white transition-colors"
         >
           <X class="w-5 h-5" />
@@ -1500,112 +1476,29 @@
           {/if}
         </div>
       {:else}
-        <!-- Tab Meny (DaisyUI Dim Style) -->
-        <div
-          class="flex items-center gap-2 px-5 border-b border-white/10 bg-black/20 shrink-0 overflow-x-auto whitespace-nowrap"
-        >
-          <button
-            onclick={() => (activeTab = "matching")}
-            class={`px-4 py-3 border-b-2 text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 ${
-              activeTab === "matching"
-                ? "border-[#9FE88D] text-[#9FE88D] font-bold"
-                : "border-transparent text-[#AEB9CC] hover:text-white"
-            }`}
-          >
-            <Layers class="w-4 h-4" />
-            <span>Lagoppsett</span>
-          </button>
-
-          <button
-            onclick={() => (activeTab = "settings")}
-            class={`px-4 py-3 border-b-2 text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 ${
-              activeTab === "settings"
-                ? "border-[#9FE88D] text-[#9FE88D] font-bold"
-                : "border-transparent text-[#AEB9CC] hover:text-white"
-            }`}
-          >
-            <span>⚙️</span>
-            <span>Ligainnstillinger</span>
-          </button>
-
-          <button
-            onclick={() => (activeTab = "winner")}
-            class={`px-4 py-3 border-b-2 text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 ${
-              activeTab === "winner"
-                ? "border-[#F4C152] text-[#F4C152] font-bold"
-                : "border-transparent text-[#AEB9CC] hover:text-white"
-            }`}
-          >
-            <span>🏆</span>
-            <span>Kåringer og vinnere</span>
-            {#if winnersStatus?.isRoundWinnerOverridden || winnersStatus?.isTopRoomOverridden}
-              <span
-                class="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse"
-                title="Aktive manuelle overstyringer"
-              ></span>
+        <div class="control-layout">
+        <nav class="rail" aria-label="Administrasjon">
+          {#each [
+            {id:"matching", label:"Lagoppsett", icon:Layers},
+            {id:"settings", label:"Innstillinger", icon:Settings},
+            {id:"winner", label:"Kåringer", icon:Trophy},
+            {id:"users", label:"Brukere", icon:Users},
+            {id:"invites", label:"Invitasjoner", icon:Ticket},
+            {id:"chat", label:"Chat", icon:MessageSquareX},
+            {id:"cup", label:"Cup", icon:Swords},
+            {id:"export", label:"Romplakat", icon:Download},
+          ] as tab}
+            {#if communityEnabled || tab.id!=="chat"}
+              <button aria-pressed={activeTab===tab.id} onclick={()=>activeTab=tab.id}>
+                <span class="nav-icon"><tab.icon size={16}/></span>{tab.label}
+                {#if tab.id==="winner" && (winnersStatus?.isRoundWinnerOverridden || winnersStatus?.isTopRoomOverridden)}
+                  <span class="w-2 h-2 rounded-full bg-[#F59E0B]" title="Aktive manuelle overstyringer"></span>
+                {/if}
+              </button>
             {/if}
-          </button>
-
-          <button
-            onclick={() => (activeTab = "users")}
-            class={`px-4 py-3 border-b-2 text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 ${
-              activeTab === "users"
-                ? "border-[#9FE88D] text-[#9FE88D] font-bold"
-                : "border-transparent text-[#AEB9CC] hover:text-white"
-            }`}
-          >
-            <span>👥</span>
-            <span>Brukere ({users.length})</span>
-          </button>
-
-          <button
-            onclick={() => (activeTab = "invites")}
-            class={`px-4 py-3 border-b-2 text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 ${
-              activeTab === "invites"
-                ? "border-[#9FE88D] text-[#9FE88D] font-bold"
-                : "border-transparent text-[#AEB9CC] hover:text-white"
-            }`}
-          >
-            <span>🎟️</span>
-            <span>Invitasjonskoder</span>
-          </button>
-
-          <button
-            onclick={() => (activeTab = "chat")}
-            class={`px-4 py-3 border-b-2 text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 ${
-              activeTab === "chat"
-                ? "border-[#FB6F84] text-[#FB6F84] font-bold"
-                : "border-transparent text-[#AEB9CC] hover:text-white"
-            }`}
-          >
-            <MessageSquareX class="w-4 h-4" />
-            <span>Chat</span>
-          </button>
-
-          <button
-            onclick={() => (activeTab = "cup")}
-            class={`px-4 py-3 border-b-2 text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 ${
-              activeTab === "cup"
-                ? "border-[#F4C152] text-[#F4C152] font-bold"
-                : "border-transparent text-[#AEB9CC] hover:text-white"
-            }`}
-          >
-            <Swords class="w-4 h-4 text-[#F4C152]" />
-            <span>Cup</span>
-          </button>
-
-          <button
-            onclick={() => (activeTab = "export")}
-            class={`px-4 py-3 border-b-2 text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 ${
-              activeTab === "export"
-                ? "border-[#9FE88D] text-[#9FE88D] font-bold"
-                : "border-transparent text-[#AEB9CC] hover:text-white"
-            }`}
-          >
-            <Download class="w-4 h-4" />
-            <span>Rom-plakat</span>
-          </button>
-        </div>
+          {/each}
+        </nav>
+        <div class="workspace">
 
         <!-- Suksessvarsel (Dim Toast) -->
         {#if successMessage}
@@ -1617,14 +1510,14 @@
           </div>
         {/if}
 
-        <!-- Tab 1: Vertikale Rom-drawers & Drag-and-Drop Matching -->
+        <!-- Tab 1: Vertikale Romfordeling & Drag-and-Drop Matching -->
         {#if activeTab === "matching"}
           <div
-            class="p-4 sm:p-5 space-y-4 overflow-hidden flex-1 flex flex-col min-h-0"
+            class="assignment p-3 space-y-3 flex-1 flex flex-col"
           >
             <!-- FPL Import & Kontrollinje -->
             <div
-              class="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-sm"
+              class="tools"
             >
               <div class="flex flex-wrap items-center gap-3">
                 <div>
@@ -1632,7 +1525,7 @@
                     for="admin-fpl-league-id"
                     class="text-xs font-bold text-[#AEB9CC] block mb-1"
                   >
-                    FPL Classic League ID:
+                    Liga-ID
                   </label>
                   <div class="flex items-center gap-2">
                     <input
@@ -1678,11 +1571,18 @@
 
                 <button
                   type="button"
+                  disabled={!unassignedPool.length}
+                  onclick={handleAutoDistribute}
+                  class="distribute text-xs font-semibold disabled:opacity-40"
+                >Fordel ledige lag</button>
+
+                <button
+                  type="button"
                   onclick={handleSaveAllRoomAssignments}
                   class="px-4 py-1.5 rounded-lg bg-[#9FE88D] hover:bg-[#8ce078] text-[#16380c] font-bold text-xs transition-all shadow-sm flex items-center gap-2"
                 >
                   <Save class="w-4 h-4" />
-                  <span>Lagre Rom-fordeling</span>
+                  <span>Lagre fordeling</span>
                 </button>
               </div>
             </div>
@@ -1714,9 +1614,9 @@
               </div>
             {/if}
 
-            <!-- Hoved-arbeidsområde: Venstre Spillerpool + Høyre Vertikale Rom-drawers -->
-            <div class="grid grid-cols-12 gap-4 flex-1 min-h-0 overflow-hidden">
-              <!-- Venstre: Spillerpool (Drop target for å fjerne fra rom) -->
+            <!-- Hoved-arbeidsområde: Venstre spillerliste + Høyre Vertikale Romfordeling -->
+            <div class="placement flex-1 min-h-0">
+              <!-- Venstre: Ledige lag (Drop target for å fjerne fra rom) -->
               <div
                 role="button"
                 aria-label="Ufordelte spillere"
@@ -1753,7 +1653,7 @@
                       class="text-sm font-bold text-white flex items-center gap-2"
                     >
                       <Users class="w-4 h-4 text-[#9FE88D]" />
-                      <span>Spillerpool</span>
+                      <span>Ledige lag</span>
                     </h4>
                     <span
                       class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-black/20 border border-white/10 text-[#9FE88D]"
@@ -1784,7 +1684,7 @@
                       class="h-full flex flex-col items-center justify-center text-center p-6 text-[#AEB9CC] text-xs"
                     >
                       <Users class="w-8 h-8 text-[#2c3850] mb-2" />
-                      <p class="font-medium">Ingen ufordelte spillere.</p>
+                      <p class="font-medium">Alle lag er fordelt.</p>
                       <p class="text-[11px] text-[#AEB9CC]/70 mt-1">
                         Trykk "Hent lag" for å importere påmeldte.
                       </p>
@@ -1885,7 +1785,7 @@
                 </div>
               </div>
 
-              <!-- Høyre: Vertikale Rom-drawers -->
+              <!-- Høyre: Vertikale Romfordeling -->
               <div
                 class="col-span-12 lg:col-span-8 rounded-xl bg-white/[0.04] border border-white/10 p-3.5 flex flex-col min-h-0 shadow-sm"
               >
@@ -1897,17 +1797,17 @@
                       class="text-sm font-bold text-white flex items-center gap-1.5"
                     >
                       <Layers class="w-4 h-4 text-[#9FE88D]" />
-                      <span>Rom-drawers ({rooms.length} Rom)</span>
+                      <span>Romfordeling</span>
                     </h4>
                     <span class="text-xs text-[#AEB9CC]"
-                      >• Dra, klikk eller velg rom for å fordele</span
+                      >Dra eller velg et lag og et rom</span
                     >
                   </div>
                 </div>
 
-                <!-- Grid over Rom-drawers -->
+                <!-- Grid over Romfordeling -->
                 <div
-                  class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 overflow-y-auto pt-2.5 pr-1 flex-1 custom-scrollbar"
+                  class="room-grid grid gap-3 overflow-y-auto pt-2.5 pr-1 flex-1 custom-scrollbar"
                 >
                   {#each rooms as room (room._id)}
                     {@const teamsInRoom = roomAssignments[room._id] || []}
@@ -1917,7 +1817,7 @@
                     <div
                       role="button"
                       aria-label={`Rom ${room.name}`}
-                      data-drop-room-id={room._id}
+                      data-drop-room-id={room._id} style:--room={room.accentColor || "#9FE88D"}
                       onclick={() => handleRoomClickToPlace(room._id)}
                       onkeydown={(e) =>
                         (e.key === "Enter" || e.key === " ") &&
@@ -2341,7 +2241,7 @@
                 </button>
               </div>
 
-              <!-- Chat-administrasjon og rensing -->
+              {#if communityEnabled}
               <div
                 class="mt-8 pt-6 border-t border-white/10 space-y-4"
               >
@@ -2423,6 +2323,7 @@
                   </div>
                 </div>
               </div>
+              {/if}
             </div>
           </div>
         {/if}
@@ -3287,7 +3188,7 @@
           </div>
 
           <!-- Tab 5: Chat-administrasjon og rensing -->
-        {:else if activeTab === "chat"}
+        {:else if communityEnabled && activeTab === "chat"}
           <div
             class="p-6 space-y-6 overflow-y-auto flex-1 max-w-3xl custom-scrollbar"
           >
@@ -4001,6 +3902,8 @@
         {:else if activeTab === "export"}
           <RoomPosterExport />
         {/if}
+        </div>
+        </div>
       {/if}
     </div>
   </div>
@@ -4012,7 +3915,7 @@
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 text-[#E2E8F0]"
   >
     <div
-      class="bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl"
+      class="bg-[var(--surface)] border border-white/10 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl"
     >
       <div
         class="flex items-center justify-between pb-2 border-b border-white/10"
@@ -4072,7 +3975,7 @@
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 text-[#E2E8F0]"
   >
     <div
-      class="bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+      class="bg-[var(--surface)] border border-white/10 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
     >
       <div class="flex items-center gap-3 text-[#F4C152]">
         <AlertTriangle class="w-6 h-6" />
@@ -4201,7 +4104,7 @@
           <button
             type="button"
             onclick={() => (linkingUserModal.show = false)}
-            class="px-4 py-2 rounded-xl bg-white/[0.055] backdrop-blur-sm hover:bg-white/10 text-xs font-semibold text-[#AEB9CC] hover:text-white transition-colors"
+            class="px-4 py-2 rounded-xl bg-[var(--surface)] hover:bg-white/10 text-xs font-semibold text-[#AEB9CC] hover:text-white transition-colors"
           >
             Avbryt
           </button>
@@ -4425,7 +4328,7 @@
         <button
           type="button"
           onclick={() => (showCreateUserModal = false)}
-          class="px-4 py-2 rounded-xl bg-white/[0.055] backdrop-blur-sm hover:bg-white/10 text-xs font-semibold text-[#AEB9CC] hover:text-white transition-colors"
+          class="px-4 py-2 rounded-xl bg-[var(--surface)] hover:bg-white/10 text-xs font-semibold text-[#AEB9CC] hover:text-white transition-colors"
         >
           Avbryt
         </button>
@@ -4443,3 +4346,29 @@
     </div>
   </div>
 {/if}
+
+<style>
+  .control-head{background:linear-gradient(110deg,var(--glow),var(--surface-2) 65%);letter-spacing:-.01em}
+  .control-layout{display:grid;grid-template-columns:clamp(144px,15vw,184px) minmax(0,1fr);min-height:0;flex:1}
+  .rail{background:var(--inset-bg);border-right:1px solid var(--edge);padding:14px 9px;overflow:auto}
+  .rail button{display:flex;width:100%;align-items:center;text-align:left;gap:8px;font-size:12px;font-weight:650;color:var(--muted);padding:8px;margin-bottom:5px;border-radius:15px}
+  .rail button:hover{background:var(--hairline)}
+  .rail button[aria-pressed=true]{background:var(--accent);color:#122818}
+  .workspace{min-height:0;display:flex;flex-direction:column;overflow:auto;background:var(--inset-bg)}
+  .workspace > .max-w-3xl{width:100%;max-width:62rem;margin-inline:auto}
+  .workspace .rounded-xl,.placement>div{border-radius:17px}
+  .workspace button.rounded-lg,.workspace input.rounded-lg{border-radius:11px}
+  .assignment{min-height:360px}
+  .tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;padding:11px;border-radius:17px;border:1px solid var(--edge);background:var(--surface)}
+  .tools>div:first-child>div{display:flex;align-items:center;gap:8px}
+  .tools label{margin:0}
+  .tools input{width:96px}
+  .tools button{min-height:35px;padding:6px 10px}
+  .distribute{background:#274256;color:#abe1ff;border-radius:11px}
+  .distribute:hover{background:#325873}
+  .placement{display:grid;grid-template-columns:minmax(205px,29%) minmax(0,1fr);gap:12px;grid-template-rows:minmax(0,1fr)}
+  .placement>div{grid-column:auto;min-width:0;background:var(--surface)}
+  .room-grid{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));align-content:start}
+  .room-grid>[data-drop-room-id]{border-radius:16px;border-top:3px solid var(--room);background-image:linear-gradient(color-mix(in srgb,var(--room) 7%,transparent),transparent 80px)}
+  @media(max-width:1150px){.tools button{padding:6px 8px}.rail{padding-inline:5px}.room-grid{grid-template-columns:repeat(auto-fit,minmax(209px,1fr))}}
+</style>

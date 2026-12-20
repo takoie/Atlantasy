@@ -1,16 +1,18 @@
 <script lang="ts">
+  import "./window.css";
+  import { invoke, isTauri } from "@tauri-apps/api/core";
+  import SquadView from "./lib/components/squad/SquadView.svelte";
+  import type { Id } from "../convex/_generated/dataModel";
   import TitleBar from "$lib/components/TitleBar.svelte";
   import WallOfFameBanner from "$lib/components/WallOfFameBanner.svelte";
-  import Leaderboard from "$lib/components/Leaderboard.svelte";
-  import IndividualLeaderboard from "$lib/components/IndividualLeaderboard.svelte";
+  import Fixtures from "$lib/components/Fixtures.svelte";
+  import LeagueOverview from "$lib/components/LeagueOverview.svelte";
   import AnalysisView from "$lib/components/AnalysisView.svelte";
   import ChatDrawer from "$lib/components/ChatDrawer.svelte";
-  import RoomDetailModal from "$lib/components/RoomDetailModal.svelte";
   import AdminModal from "$lib/components/AdminModal.svelte";
   import RegisterModal from "$lib/components/RegisterModal.svelte";
   import WelcomeOnboarding from "$lib/components/WelcomeOnboarding.svelte";
   import NewsSection from "$lib/components/NewsSection.svelte";
-  import TeamProfileModal from "$lib/components/TeamProfileModal.svelte";
   import CupView from "$lib/components/CupView.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
   import UpdateModal from "$lib/components/UpdateModal.svelte";
@@ -23,26 +25,14 @@
   import { onMount } from "svelte";
 
   // Reaktiv Convex Queries
+  const communityEnabled = false;
   const roomsQuery = useQuery(api.rooms.listRooms);
-  const leaderboardQuery = useQuery(api.rooms.getLeaderboard, () => ({
-    sortBy: activeSort,
-    monthKey: selectedMonthKey ?? undefined,
-  }));
-  const individualLeaderboardQuery = useQuery(api.rooms.getIndividualLeaderboard, () => ({
-    sortBy: activeSort,
-    monthKey: selectedMonthKey ?? undefined,
-  }));
-  const availableMonthsQuery = useQuery(api.rooms.listAvailableMonths);
-  let insightsTimeframe = $state<"round" | "month" | "season">("round");
-  const funStatsQuery = useQuery(api.rooms.getLeagueFunStats, () => ({
-    timeframe: insightsTimeframe,
-  }));
   const settingsQuery = useQuery(api.admin.getSettings);
   const monthWinnersQuery = useQuery(api.admin.getMonthWinners);
   const standingLeadersQuery = useQuery(api.rooms.getStandingLeaders);
   const inviteCodesQuery = useQuery(api.admin.listInviteCodes);
   const usersQuery = useQuery(api.auth.listUsers);
-  const articlesQuery = useQuery(api.articles.listArticles);
+  const articlesQuery = useQuery(api.articles.listArticles, () => communityEnabled ? {} : undefined);
   const allTeamsQuery = useQuery(api.rooms.getAllFplTeams);
   // Samme spørring som Cup-visningen bruker, så Convex deler abonnementet.
   const activeCupQuery = useQuery(api.cups.getActiveCup);
@@ -52,22 +42,29 @@
   });
 
   // Reaktiv State med Svelte 5 Runes
+  let favorite = $state<number|null>(null);
   let activeView = $state("leaderboard"); // "leaderboard" | "wall_of_fame" | "news"
-  let activeSort = $state("live");         // "live" | "month" | "season"
+  let workspaceBody=$state<HTMLDivElement>()
+  $effect(()=>{void activeView; if(workspaceBody)workspaceBody.scrollTop=0})
+  let compact=$state(false)
+  let profileId=$state<number|null>(null)
+  let revision=$state(0)
+  const headings:Record<string,string>={leaderboard:'Ligaoversikt',cup:'Cup',fixtures:'Fixtures',profile:'Spillerprofil',insights:'Ligainnsikt',players:'Spilleranalyse',prices:'Priser'}
+  const profiles=useQuery(api.rooms.getIndividualLeaderboard,()=>activeView==="profile"?{sortBy:"month"}:undefined)
+  const ranks=useQuery(api.rooms.getLeagueFunStats,()=>activeView==="profile"?{timeframe:"season"}:undefined)
+  let viewed=$derived(profiles.data?.find(t=>t.entryId===profileId)??profiles.data?.[0])
+  let activeSort = $state<"live" | "month" | "season">("month");
   let selectedMonthKey = $state<string | null>(null); // null = inneværende måned
   let selectedRoomId = $state<string | null>(null);
   let activeChatChannel = $state("banter"); // "banter" | "room"
-  let activeUserId = $state<string | null>(null);
+  let activeUserId = $state(localStorage.getItem("atlantasy_current_user_id"));
   let isSyncing = $state(false);
   let isChatOpen = $state(false);
   let showOnboarding = $state(false);
 
   // Modals state
-  let isRoomModalOpen = $state(false);
-  let modalRoom = $state<any>(null);
   let isAdminModalOpen = $state(false);
   let isRegisterModalOpen = $state(false);
-  let selectedProfileEntryId = $state<number | null>(null);
   let isUpdateModalOpen = $state(false);
   let updateModalRef = $state<any>(null);
   let isLicensesModalOpen = $state(false);
@@ -80,9 +77,8 @@
   const updateSettingsMutation = useMutation(api.admin.updateSettings);
   const createInviteMutation = useMutation(api.admin.createInviteCode);
   const createManualUserMutation = useMutation(api.admin.createManualUser);
-  const declareWinnerMutation = useMutation(api.admin.declareMonthlyWinner);
+  const declareWinnerMutation = useMutation(api.admin.declareMonthWinner);
   const unpinAnnouncementMutation = useMutation(api.admin.unpinAnnouncement);
-  const seedDataMutation = useMutation(api.fpl.seedDefaultData);
   const registerMutation = useMutation(api.auth.registerWithInvite);
   const loginOrRegisterMutation = useMutation(api.auth.loginOrRegister);
   const validateStep1Mutation = useMutation(api.auth.validateRegistrationStep1);
@@ -118,17 +114,14 @@
   let nextDeadlineInfo = $state<{
     gameweek: number;
     name: string;
+    displayWeek?: number;
     deadlineTime: string;
     deadlineEpoch: number;
   } | null>(null);
 
   // Utledet data med fallback
   let rooms = $derived(roomsQuery.data ?? []);
-  let leaderboard = $derived(leaderboardQuery.data ?? []);
-  let individualPlayers = $derived(individualLeaderboardQuery.data ?? []);
-  let funStats = $derived(funStatsQuery.data ?? null);
   let standingLeaders = $derived(standingLeadersQuery.data ?? null);
-  let availableMonths = $derived(availableMonthsQuery.data ?? []);
   let settings = $derived(settingsQuery.data ?? null);
   let monthWinners = $derived(monthWinnersQuery.data ?? null);
   let roomWinner = $derived(monthWinners?.roomWinner ?? null);
@@ -150,7 +143,7 @@
   );
   let currentRoom = $derived(rooms.find((r) => r._id === activeRoomId) || rooms[0]);
 
-  const chatQuery = useQuery(api.chat.getMessages, () => ({
+  const chatQuery = useQuery(api.chat.getMessages, () => !communityEnabled ? undefined : ({
     channel: activeChatChannel,
     roomId: activeChatChannel === "room" ? (activeRoomId as any) : undefined,
   }));
@@ -160,26 +153,31 @@
     !roomsQuery.error && roomsQuery.data !== undefined
   );
 
-  onMount(async () => {
-    // Sjekk om brukeren allerede har fullført onboarding / lagret profil
-    const savedUserId = localStorage.getItem("atlantasy_current_user_id");
-    if (savedUserId) {
-      activeUserId = savedUserId;
-      showOnboarding = false;
-    } else {
-      showOnboarding = true;
-    }
-
-    // Hent offisiell neste FPL-deadline
-    try {
-      const dl = await fetchDeadlineAction.execute({});
-      if (dl) {
-        nextDeadlineInfo = dl;
-      }
-    } catch (err) {
-      console.warn("Kunne ikke hente deadline fra FPL API:", err);
-    }
+  // A pending subscription is not evidence that the saved user has signed out.
+  let timedOut = $state(false);
+  let checkingUser = $derived(!!activeUserId && usersQuery.data === undefined);
+  let connectionProblem = $derived(checkingUser && (timedOut || !!usersQuery.error));
+  let readySent = false;
+  $effect(() => {
+    if (readySent || (checkingUser && !connectionProblem)) return;
+    readySent = true;
+    if (isTauri()) void invoke("startup_ready").catch(console.error);
   });
+
+  onMount(() => {
+    const timeout = setTimeout(() => timedOut = true, 8000);
+    void refreshDeadline();
+    const timer = setInterval(refreshDeadline, 15 * 60_000);
+    return () => { clearInterval(timer); clearTimeout(timeout); };
+  });
+
+  async function refreshDeadline() {
+    try {
+      nextDeadlineInfo = await fetchDeadlineAction.execute({});
+    } catch {
+      nextDeadlineInfo = null;
+    }
+  }
 
   // Handlers
   function handleOnboardingComplete(userId: string, _userData: any) {
@@ -189,14 +187,17 @@
     showOnboarding = false;
   }
 
-  function handleAdminBypass() {
-    localStorage.setItem("atlantasy_has_onboarded", "true");
-    showOnboarding = false;
-    isAdminModalOpen = true;
-  }
 
   function handleLogout() {
     activeUserId = null;
+    profileId=null;
+    favorite = null;
+    activeSort = "month";
+    selectedMonthKey = null;
+    activeView = "leaderboard";
+    selectedRoomId = null;
+    isAdminModalOpen = false;
+    isClaimTeamModalOpen = false;
     localStorage.removeItem("atlantasy_current_user_id");
     localStorage.removeItem("atlantasy_has_onboarded");
     showOnboarding = true;
@@ -267,17 +268,15 @@
     } catch (err) {
       console.warn("FPL Live Sync feilet (bruker eksisterende data):", err);
     } finally {
+      revision++;
       isSyncing = false;
     }
   }
 
-  function handleOpenRoomModal(room: any) {
-    modalRoom = room;
-    isRoomModalOpen = true;
-  }
 
   function handleOpenProfile(entryId: number) {
-    selectedProfileEntryId = entryId;
+    profileId=entryId;
+    activeView="profile";
   }
 
   async function handleUpdateRoomName(roomId: string, newName: string, newTag?: string) {
@@ -296,10 +295,19 @@
 
 <main
   class="flex flex-col h-screen w-screen text-[#E2E8F0] overflow-hidden font-sans select-none"
-  style="background-color:#0f1826;background-image:radial-gradient(125% 80% at 8% -14%, rgba(96,165,235,0.20) 0%, rgba(96,165,235,0) 58%), linear-gradient(158deg, #0f1a2c 0%, #111c31 44%, #142a49 100%);"
 >
   <!-- Velkomstside for registrering & Innlogging (Låst uten gjestemodus) -->
-  {#if showOnboarding || !activeUserId || !currentUser}
+  {#if checkingUser}
+    <div class="grid h-full place-content-center text-center gap-4" role="status">
+      {#if connectionProblem}
+        <h1 class="text-xl font-bold">Får ikke kontakt med ligaen</h1>
+        <p>Vi prøver fortsatt å hente profilen din.</p>
+        <button class="text-[#abf578]" onclick={()=>location.reload()}>Prøv igjen</button>
+      {:else}
+        Henter profil …
+      {/if}
+    </div>
+  {:else if showOnboarding || !activeUserId || !currentUser}
     <WelcomeOnboarding
       {rooms}
       {fplTeams}
@@ -308,32 +316,32 @@
       onLoginOrRegister={(data) => loginOrRegisterMutation.mutate(data)}
       onValidateStep1={(data) => validateStep1Mutation.mutate(data)}
     />
-  {/if}
-
+  {:else}
+  <div class="shell desktop" class:compact>
   <!-- Frameless Custom Titlebar -->
   <TitleBar
-    currentGw={settings?.currentGameweek ?? 1}
-    {isConvexConnected}
-    deadlineEpoch={nextDeadlineInfo?.deadlineEpoch}
-    deadlineLabel={nextDeadlineInfo?.name || `GW ${settings?.currentGameweek ?? 1}`}
+    onOpenLicenses={() => (isLicensesModalOpen = true)}
+    heading={headings[activeView]??'Atlantasy'}
+    onProfile={()=>currentUser?.fplEntryId?handleOpenProfile(currentUser.fplEntryId):isClaimTeamModalOpen=true}
     {currentUser}
     onLogin={() => (showOnboarding = true)}
     onLogout={handleLogout}
   />
 
   <!-- Hovedlayout med Venstremeny (Sidebar) og Dedikerte Sider -->
-  <div class="flex-1 flex flex-row min-h-0 overflow-hidden">
+
     <!-- Venstremeny (Sidebar) -->
-    <Sidebar
+    <Sidebar bind:compact
       {activeView}
       {cupBadge}
-      currentGw={settings?.currentGameweek ?? 1}
-      {isConvexConnected}
+      onSync={handleRefreshFpl}
       {isSyncing}
+      currentGw={settings?.currentGameweek ?? 1}
       {currentUser}
       deadlineEpoch={nextDeadlineInfo?.deadlineEpoch}
       deadlineLabel={nextDeadlineInfo?.name ? (nextDeadlineInfo.name.match(/GW\s*\d+/i)?.[0] || `GW ${settings?.currentGameweek ?? 1}`) : `GW ${settings?.currentGameweek ?? 1}`}
       onSelectView={(view) => {
+        if(view==="profile")profileId=currentUser?.fplEntryId??favorite??profileId;
         activeView = view;
         selectedRoomId = null;
       }}
@@ -342,68 +350,53 @@
           isAdminModalOpen = true;
         }
       }}
-      onRefreshFpl={handleRefreshFpl}
-      onOpenProfile={(entryId) => {
-        const id = entryId ?? currentUser?.fplEntryId;
-        if (id) {
-          handleOpenProfile(id);
-        } else if (currentUser && !currentUser.fplEntryId) {
-          isClaimTeamModalOpen = true;
-        }
-      }}
       onOpenClaimTeam={() => (isClaimTeamModalOpen = true)}
       onCheckForUpdates={() => updateModalRef?.checkForUpdates(true)}
-      onOpenLicenses={() => (isLicensesModalOpen = true)}
     />
 
     <!-- Hovedinnholdsområde for valgt modul/side -->
-    <div class="flex-1 flex flex-col p-3.5 sm:p-4 space-y-3 overflow-hidden bg-transparent min-w-0">
-      <!-- 1. Rom-tabell (Leaderboard) -->
-      {#if activeView === "leaderboard"}
-        {#if roomWinner || soloWinner}
-          <WallOfFameBanner
-            {roomWinner}
-            {soloWinner}
-            onSelectRoom={(rId) => {
-              selectedRoomId = rId;
-              activeView = "leaderboard";
-            }}
-            onOpenWallOfFame={() => {
-              activeView = "wall_of_fame";
-              selectedRoomId = null;
-            }}
-          />
+    <div class="workspace-body" bind:this={workspaceBody}>
+      <!-- Samlet ligaoversikt -->
+      {#if activeView === "leaderboard" || activeView === "insights"}
+        <LeagueOverview
+          week={Math.max(settings?.currentGameweek ?? 1, nextDeadlineInfo?.displayWeek ?? 0)}
+          pending={nextDeadlineInfo?.gameweek === settings?.currentGameweek && (nextDeadlineInfo?.deadlineEpoch ?? 0) > Date.now()}
+          {favorite}
+          insightsOnly={activeView === "insights"}
+          currentGw={settings?.currentGameweek ?? 1}
+          deductHits={settings?.deductTransferHits ?? true}
+          bind:sortBy={activeSort}
+          bind:selectedMonthKey
+          bind:selectedRoomId
+          {currentUser} onUpdateRoomName={handleUpdateRoomName}
+          onOpenProfile={handleOpenProfile}
+        >
+          {#if communityEnabled && (roomWinner || soloWinner)}
+            <WallOfFameBanner
+              {roomWinner}
+              {soloWinner}
+              onSelectRoom={(rId) => {
+                selectedRoomId = rId;
+                activeView = "leaderboard";
+              }}
+              onOpenWallOfFame={() => {
+                activeView = "wall_of_fame";
+                selectedRoomId = null;
+              }}
+            />
+          {/if}
+        </LeagueOverview>
+
+      {:else if activeView==="profile"}
+        {#if viewed}
+          <SquadView {currentUser} team={viewed} list={profiles.data??[]} history={ranks.data?.rankGraph?.find(r=>r.entryId===viewed?.entryId)?.points??[]}
+            gw={settings?.currentGameweek??1} deduct={settings?.deductTransferHits??true} {revision} bind:favorite onTeam={handleOpenProfile}/>
+        {:else}
+          <p>{profiles.isLoading?'Henter lag …':'Ingen lag tilgjengelig.'}</p>
         {/if}
-
-        <Leaderboard
-          {leaderboard}
-          {selectedRoomId}
-          currentGw={settings?.currentGameweek ?? 1}
-          deductHits={settings?.deductTransferHits ?? true}
-          sortBy={activeSort}
-          months={availableMonths}
-          selectedMonthKey={selectedMonthKey}
-          onSelectMonth={(k: string | null) => (selectedMonthKey = k)}
-          onSelectSort={(s: string) => (activeSort = s)}
-          onOpenRoomModal={handleOpenRoomModal}
-          onOpenProfile={handleOpenProfile}
-        />
-
-      <!-- 2. Individuell Tabell (Alle FPL-spillere) -->
-      {:else if activeView === "individual"}
-        <IndividualLeaderboard
-          players={individualPlayers}
-          currentGw={settings?.currentGameweek ?? 1}
-          deductHits={settings?.deductTransferHits ?? true}
-          sortBy={activeSort}
-          months={availableMonths}
-          selectedMonthKey={selectedMonthKey}
-          onSelectMonth={(k: string | null) => (selectedMonthKey = k)}
-          onSelectSort={(s: string) => (activeSort = s)}
-          onOpenProfile={handleOpenProfile}
-        />
-
       <!-- 3. Cup & Playoffs (Double Elimination) -->
+      {:else if activeView === "fixtures"}
+        <Fixtures {revision}/>
       {:else if activeView === "cup"}
         <CupView
           {currentUser}
@@ -411,18 +404,12 @@
           onOpenProfile={handleOpenProfile}
         />
 
-      <!-- 4. Ligainnsikt & Høydepunkter (Fullskjerm / Dedikert Side) -->
-      {:else if activeView === "insights" || activeView === "players" || activeView === "prices"}
-        <AnalysisView
-          tab={activeView === "players" ? "players" : activeView === "prices" ? "prices" : "league"}
-          {funStats}
-          timeframe={insightsTimeframe}
-          onChangeTimeframe={(t) => (insightsTimeframe = t)}
-          onOpenProfile={handleOpenProfile}
-        />
+      <!-- Spilleranalyse og priser -->
+      {:else if activeView === "players" || activeView === "prices"}
+        <AnalysisView tab={activeView} />
 
       <!-- 4. Sanntids Liga-Chat & Banter (Fullskjerm / Dedikert Side) -->
-      {:else if activeView === "chat"}
+      {:else if communityEnabled && activeView === "chat"}
         <ChatDrawer
           isFullPage={true}
           isOpen={true}
@@ -440,7 +427,7 @@
         />
 
       <!-- 5. Nyheter & Runderapporter -->
-      {:else if activeView === "news"}
+      {:else if communityEnabled && activeView === "news"}
         <NewsSection
           {articles}
           {currentUser}
@@ -465,7 +452,7 @@
         />
 
       <!-- 6. Skrytevegg & Hedersvegg (Full Side) -->
-      {:else if activeView === "wall_of_fame"}
+      {:else if communityEnabled && activeView === "wall_of_fame"}
         <div class="flex-1 overflow-y-auto space-y-5 pr-1 pb-4 custom-scrollbar text-[#E2E8F0]">
           <div class="flex items-center justify-between pb-3 border-b border-white/10">
             <div class="flex items-center gap-2.5">
@@ -499,7 +486,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- 🏆 Aktivt Vinnerrom -->
               {#if roomWinner}
-                <div class="p-4 rounded-2xl bg-white/[0.055] backdrop-blur-sm border border-[#F4C152]/40 space-y-3 shadow-sm relative overflow-hidden">
+                <div class="p-4 rounded-2xl bg-[var(--surface)] border border-[#F4C152]/40 space-y-3 shadow-sm relative overflow-hidden">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-[#F4C152] bg-[#F4C152]/15 px-2.5 py-0.5 rounded-md border border-[#F4C152]/30 flex items-center gap-1">
                       <Trophy class="w-3 h-3" />
@@ -520,7 +507,7 @@
                     {#if roomWinner.winningRoomId}
                       <button
                         onclick={() => {
-                          selectedRoomId = roomWinner.winningRoomId;
+                          selectedRoomId = roomWinner.winningRoomId ?? null;
                           activeView = "leaderboard";
                         }}
                         class="px-2.5 py-1 rounded-lg bg-white/[0.04] text-[#F4C152] hover:bg-white/10 text-xs font-bold transition-colors border border-white/10 flex items-center gap-1"
@@ -541,7 +528,7 @@
 
               <!-- 👑 Aktiv Solovinner -->
               {#if soloWinner}
-                <div class="p-4 rounded-2xl bg-white/[0.055] backdrop-blur-sm border border-[#9FE88D]/40 space-y-3 shadow-sm relative overflow-hidden">
+                <div class="p-4 rounded-2xl bg-[var(--surface)] border border-[#9FE88D]/40 space-y-3 shadow-sm relative overflow-hidden">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-[#9FE88D] bg-[#9FE88D]/15 px-2.5 py-0.5 rounded-md border border-[#9FE88D]/30 flex items-center gap-1">
                       <Crown class="w-3 h-3" />
@@ -567,7 +554,7 @@
                     {#if soloWinner.winningRoomId}
                       <button
                         onclick={() => {
-                          selectedRoomId = soloWinner.winningRoomId;
+                          selectedRoomId = soloWinner.winningRoomId ?? null;
                           activeView = "leaderboard";
                         }}
                         class="px-2.5 py-1 rounded-lg bg-white/[0.04] text-[#9FE88D] hover:bg-white/10 text-xs font-bold transition-colors border border-white/10 flex items-center gap-1"
@@ -603,7 +590,7 @@
                   <div class="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between">
                     <div>
                       <span class="text-[11px] font-bold text-[#F4C152]">{h.monthName}</span>
-                      <p class="text-xs font-bold text-white mt-0.5">{h.winningRoomName || "Rom"}</p>
+                      <p class="text-xs font-bold text-white mt-0.5">{h.winnerName || h.winningRoom?.name || "Rom"}</p>
                     </div>
                     <span class="text-xs font-mono font-bold text-[#9FE88D] bg-black/20 px-2 py-0.5 rounded border border-white/10">
                       {h.winningScore} pts
@@ -619,6 +606,7 @@
   </div>
 
   <!-- Chat Drawer (Slide-over fra høyre) -->
+  {#if communityEnabled}
   <ChatDrawer
     isOpen={isChatOpen}
     {messages}
@@ -635,26 +623,12 @@
     onEditMessage={handleEditMessage}
   />
 
+  {/if}
   <!-- Modaler -->
-  <RoomDetailModal
-    room={modalRoom}
-    isOpen={isRoomModalOpen}
-    {currentUser}
-    deductHits={settings?.deductTransferHits ?? true}
-    onClose={() => (isRoomModalOpen = false)}
-    onUpdateRoomName={handleUpdateRoomName}
-    onOpenProfile={handleOpenProfile}
-  />
-
-  <!-- FPL Lag- & Manager Profilside Modal -->
-  <TeamProfileModal
-    entryId={selectedProfileEntryId}
-    isOpen={selectedProfileEntryId !== null}
-    {currentUser}
-    onClose={() => (selectedProfileEntryId = null)}
-  />
 
   <AdminModal
+    {isConvexConnected}
+    {communityEnabled}
     isOpen={isAdminModalOpen && currentUser?.role === "admin"}
     {currentUser}
     {settings}
@@ -683,7 +657,7 @@
     onDeleteUser={(uId) => deleteUserMutation.mutate({ userId: uId as any, adminUserId: currentUser?._id })}
     onDeleteInviteCode={(cId) => deleteInviteMutation.mutate({ codeId: cId as any, adminUserId: currentUser?._id })}
     onCreateManualUser={(params) => createManualUserMutation.mutate({ ...params, adminUserId: currentUser?._id })}
-    onClearChat={(scope, roomId) => clearChatMutation.mutate({ adminUserId: currentUser?._id, scope, roomId })}
+    onClearChat={(scope, roomId) => clearChatMutation.mutate({ adminUserId: currentUser?._id, scope, roomId: roomId as Id<"rooms"> | undefined })}
     onSetWinnerOverrides={(overrides) => setWinnerOverridesMutation.mutate({ ...overrides, adminUserId: currentUser?._id })}
     onResetWinnerOverrides={(params) => resetWinnerOverridesMutation.mutate({ ...params, adminUserId: currentUser?._id })}
   />
@@ -706,6 +680,7 @@
     }}
   />
 
+  {/if}
   <!-- Automatisk & Manuell Oppdateringsmodal (Tauri v2 + GitHub Releases) -->
   <UpdateModal
     bind:isOpen={isUpdateModalOpen}
@@ -714,6 +689,7 @@
     autoCheck={true}
   />
 
+  {#if currentUser}
   <!-- Lisenser Modal -->
   <LicensesModal
     bind:isOpen={isLicensesModalOpen}
@@ -728,11 +704,13 @@
     onClose={() => (isClaimTeamModalOpen = false)}
     onRefreshFpl={handleRefreshFpl}
     onClaim={async (entryId) => {
+      if (!currentUser) throw new Error("Logg inn for å koble til et lag.");
       await claimMyFplTeamMutation.mutate({
-        userId: currentUser?._id,
+        userId: currentUser._id,
         fplEntryId: entryId,
       });
       alert("FPL-lag tilkoblet og låst til profilen din!");
     }}
   />
+  {/if}
 </main>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Crown, TrendingUp } from "lucide-svelte";
+  import { Crown, TrendingUp, Shield } from "lucide-svelte";
 
   type Accent = "default" | "winners" | "losers" | "final";
 
@@ -64,7 +64,7 @@
 <button
   type="button"
   onclick={() => onSelect(match)}
-  class={`w-full text-left p-3 rounded-xl bg-white/[0.055] backdrop-blur-sm border transition-all shadow-md focus:outline-none focus:ring-1 ${
+  class={`w-full text-left p-3 rounded-[18px] bg-[var(--surface)] border transition-all shadow-md focus:outline-none focus:ring-1 ${
     isCurrent && !completed ? "border-[#70E1F8]/50" : "border-white/10"
   } ${hover[accent]}`}
 >
@@ -106,10 +106,7 @@
         {/if}
         <div class="flex items-center gap-2 min-w-0">
           {#if row.room}
-            <span
-              class="w-2.5 h-2.5 rounded-full shrink-0"
-              style={`background-color: ${row.room.accentColor || row.fallbackColor}`}
-            ></span>
+            <span class="crest" style:color={row.room.accentColor || row.fallbackColor}><Shield size={16} fill="currentColor" fill-opacity={0.25}/></span>
             <span class="text-xs truncate font-semibold">{row.room.name}</span>
             {#if row.roomId && luckyLoserIds.includes(row.roomId)}
               <span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#F4C152]/20 text-[#F4C152] border border-[#F4C152]/30">
@@ -142,6 +139,7 @@
 </button>
 
 <style>
+  .crest{padding:5px;border-radius:9px;background:color-mix(in srgb,currentColor 12%,transparent)}
   .live-dot {
     animation: live-pulse 1.6s ease-in-out infinite;
   }

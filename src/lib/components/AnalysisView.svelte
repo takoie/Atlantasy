@@ -1,39 +1,21 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { RefreshCw } from "lucide-svelte";
-  import LeagueStatsPanel from "./LeagueStatsPanel.svelte";
   import PlayerAnalysis from "./analysis/PlayerAnalysis.svelte";
   import PriceTracker from "./analysis/PriceTracker.svelte";
   import { useQuery, useAction } from "$lib/convex.svelte";
   import { api } from "../../../convex/_generated/api";
 
-  let {
-    tab = "league",
-    funStats = null,
-    timeframe = "round",
-    onChangeTimeframe = (_t: "round" | "month" | "season") => {},
-    onOpenProfile = (_entryId: number) => {},
-  }: {
-    tab?: "league" | "players" | "prices";
-    funStats?: any;
-    timeframe?: "round" | "month" | "season";
-    onChangeTimeframe?: (t: "round" | "month" | "season") => void;
-    onOpenProfile?: (entryId: number) => void;
-  } = $props();
+  let { tab }: { tab: "players" | "prices" } = $props();
 
-  // Valgt fane styres av sidemenyen (Analyse → Ligainnsikt / Spilleranalyse / Priser).
-  let activeTab = $derived(tab);
-
-  // Spillerdata hentes først når en av spillerfanene åpnes (ikke ved hver visning av Analyse).
-  let needsPlayers = $derived(activeTab !== "league");
-  const playersQuery = useQuery(api.players.listPlayers, () => (needsPlayers ? {} : undefined));
+  const playersQuery = useQuery(api.players.listPlayers);
   const moversQuery = useQuery(api.players.listPriceMovers, () =>
-    activeTab === "prices" ? {} : undefined
+    tab === "prices" ? {} : undefined
   );
   const changesQuery = useQuery(api.players.recentPriceChanges, () =>
-    activeTab === "prices" ? { limit: 80 } : undefined
+    tab === "prices" ? { limit: 80 } : undefined
   );
-  const syncStatusQuery = useQuery(api.players.syncStatus, () => (needsPlayers ? {} : undefined));
+  const syncStatusQuery = useQuery(api.players.syncStatus);
   const refreshAction = useAction(api.players.refresh);
 
   let players = $derived(playersQuery.data?.players ?? []);
@@ -65,35 +47,30 @@
   });
 </script>
 
-<div class="h-full min-h-0 flex flex-col gap-3">
-  {#if activeTab !== "league"}
-    <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-      <h2 class="text-sm font-bold text-white">
-        {activeTab === "players" ? "Spilleranalyse" : "Priser"}
-      </h2>
-      <div class="flex items-center gap-2 text-[11px] text-[#AEB9CC]">
-        {#if lastError}
-          <span class="text-[#F4C152]" title={lastError}>Siste synk feilet – viser eldre data</span>
-        {/if}
-        <span>{updatedLabel}</span>
-        <button
-          type="button"
-          onclick={() => refreshAction.execute({}).catch(() => {})}
-          disabled={refreshAction.isPending}
-          class="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[#E2E8F0] transition-colors disabled:opacity-50"
-          title="Hent ferske data fra FPL"
-          aria-label="Oppdater spillerdata"
-        >
-          <RefreshCw class={`w-3.5 h-3.5 ${refreshAction.isPending ? "animate-spin" : ""}`} />
-        </button>
-      </div>
+<div class="analysis-view h-full min-h-0 flex flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <h2 class="text-2xl tracking-tight font-extrabold text-white">
+      {tab === "players" ? "Spilleranalyse" : "Priser"}
+    </h2>
+    <div class="flex items-center gap-2 text-[11px] text-[#AEB9CC]">
+      {#if lastError}
+        <span class="text-[#F4C152]" title={lastError}>Siste synk feilet – viser eldre data</span>
+      {/if}
+      <span>{updatedLabel}</span>
+      <button
+        type="button"
+        onclick={() => refreshAction.execute({}).catch(() => {})}
+        disabled={refreshAction.isPending}
+        class="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[#E2E8F0] transition-colors disabled:opacity-50"
+        title="Hent ferske data fra FPL"
+        aria-label="Oppdater spillerdata"
+      >
+        <RefreshCw class={`w-3.5 h-3.5 ${refreshAction.isPending ? "animate-spin" : ""}`} />
+      </button>
     </div>
-  {/if}
-
+  </div>
   <div class="flex-1 min-h-0">
-    {#if activeTab === "league"}
-      <LeagueStatsPanel isFullPage={true} {funStats} {timeframe} {onChangeTimeframe} {onOpenProfile} />
-    {:else if activeTab === "players"}
+    {#if tab === "players"}
       <PlayerAnalysis {players} {clubs} />
     {:else}
       <PriceTracker {players} {clubs} movers={moversQuery.data?.players ?? []} changes={changesQuery.data ?? []} />

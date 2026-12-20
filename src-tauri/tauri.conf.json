@@ -13,6 +13,8 @@
     "windows": [
       {
         "label": "main",
+        "visible": false,
+        "backgroundColor": "#0d151d",
         "title": "Atlantasy Desktop",
         "width": 1280,
         "height": 760,
@@ -22,6 +24,18 @@
         "decorations": false,
         "transparent": false,
         "center": true,
+        "shadow": true
+      },
+      {
+        "label": "splash",
+        "url": "splash.html",
+        "title": "Atlantasy · Starter",
+        "width": 390,
+        "height": 260,
+        "center": true,
+        "backgroundColor": "#0c141e",
+        "resizable": false,
+        "decorations": false,
         "shadow": true
       }
     ],

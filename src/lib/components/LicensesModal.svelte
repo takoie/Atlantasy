@@ -6,9 +6,6 @@
     ExternalLink,
     Search,
     ShieldCheck,
-    Code2,
-    Database,
-    Layers,
     Copy,
     Check,
   } from "lucide-svelte";

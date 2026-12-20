@@ -55,7 +55,7 @@
   {#if isCollapsed}
     <!-- Kompakt sammenfoldet linje (DaisyUI Dim) -->
     <div
-      class="flex items-center justify-between px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.055] backdrop-blur-sm text-xs shadow-sm shrink-0 animate-in fade-in duration-200"
+      class="flex items-center justify-between px-3.5 py-2 rounded-xl border border-white/10 bg-[var(--surface)] text-xs shadow-sm shrink-0 animate-in fade-in duration-200"
     >
       <div class="flex items-center gap-2">
         <span class="flex h-5 w-5 items-center justify-center rounded-md bg-[#F4C152] text-black font-black text-[10px]">
@@ -97,7 +97,7 @@
   {:else}
     <!-- Full Skrytevegg-modul (DaisyUI Dim) -->
     <div
-      class="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.055] backdrop-blur-sm p-3 md:p-3.5 shadow-sm transition-all duration-300 shrink-0 space-y-2.5 text-[#E2E8F0]"
+      class="relative overflow-hidden rounded-2xl border border-white/10 bg-[var(--surface)] p-3 md:p-3.5 shadow-sm transition-all duration-300 shrink-0 space-y-2.5 text-[#E2E8F0]"
     >
       <!-- Topplinje for Skrytevegg-modul -->
       <div class="flex items-center justify-between border-b border-white/10 pb-2">
@@ -195,7 +195,7 @@
               {#if resolvedRoomWinner.winningRoomId}
                 <button
                   onclick={() => onSelectRoom(resolvedRoomWinner.winningRoomId)}
-                  class="inline-flex items-center gap-1 rounded-md bg-white/[0.055] backdrop-blur-sm px-2 py-0.5 text-[11px] font-bold text-[#F4C152] hover:bg-white/10 transition-colors border border-white/10"
+                  class="inline-flex items-center gap-1 rounded-md bg-[var(--surface)] px-2 py-0.5 text-[11px] font-bold text-[#F4C152] hover:bg-white/10 transition-colors border border-white/10"
                 >
                   <Flame class="h-3 w-3 text-[#F4C152]" />
                   <span>Se rommet</span>
@@ -263,7 +263,7 @@
               {#if resolvedSoloWinner.winningRoomId}
                 <button
                   onclick={() => onSelectRoom(resolvedSoloWinner.winningRoomId)}
-                  class="inline-flex items-center gap-1 rounded-md bg-white/[0.055] backdrop-blur-sm px-2 py-0.5 text-[11px] font-bold text-[#9FE88D] hover:bg-white/10 transition-colors border border-white/10"
+                  class="inline-flex items-center gap-1 rounded-md bg-[var(--surface)] px-2 py-0.5 text-[11px] font-bold text-[#9FE88D] hover:bg-white/10 transition-colors border border-white/10"
                 >
                   <Crown class="h-3 w-3 text-[#9FE88D]" />
                   <span>Se rommet</span>

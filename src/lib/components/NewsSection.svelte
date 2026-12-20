@@ -6,8 +6,6 @@
     Image as ImageIcon,
     X,
     Trash2,
-    Send,
-    ArrowLeft,
     Heading2,
     Bold,
     Italic,
@@ -16,12 +14,8 @@
     Eye,
     Edit3,
     Upload,
-    Sparkles,
     Pin,
-    Archive,
-    ArchiveRestore,
     Check,
-    AlertTriangle,
     Sliders,
     Maximize2,
     AlignLeft,
@@ -37,12 +31,10 @@
   let {
     articles = [],
     currentUser = null,
-    onBack = () => {},
     onCreateArticle = async (_data: any): Promise<any> => {},
     onUpdateArticle = async (_data: any): Promise<any> => {},
     onLikeArticle = (_articleId: string) => {},
     onDeleteArticle = (_articleId: string) => {},
-    onToggleArchive = (_articleId: string) => {},
     onTogglePin = (_articleId: string) => {},
   }: {
     articles?: any[];
@@ -504,7 +496,7 @@
   }
 </script>
 
-<div class="flex-1 flex flex-col h-full bg-white/[0.055] backdrop-blur-sm rounded-2xl border border-white/10 shadow-sm overflow-hidden text-[#E2E8F0] font-sans">
+<div class="flex-1 flex flex-col h-full bg-[var(--surface)] rounded-2xl border border-white/10 shadow-sm overflow-hidden text-[#E2E8F0] font-sans">
   <!-- Toppheader med faner og Opprett-knapp -->
   <div class="p-4 border-b border-white/10 bg-black/20 flex flex-wrap items-center justify-between gap-3 shrink-0">
     <div class="flex items-center gap-3">
@@ -514,7 +506,7 @@
       <div>
         <h2 class="text-base font-bold text-white flex items-center gap-2">
           <span>Nyheter</span>
-          <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/[0.055] backdrop-blur-sm text-[#F471B5] font-bold border border-white/10">
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--surface)] text-[#F471B5] font-bold border border-white/10">
             {activeCount} artikler
           </span>
         </h2>
@@ -711,7 +703,7 @@
       role="dialog"
       aria-modal="true"
       tabindex="-1"
-      class="relative z-10 bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 text-[#E2E8F0] font-sans"
+      class="relative z-10 bg-[var(--surface)] border border-white/10 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 text-[#E2E8F0] font-sans"
     >
       <!-- Toppheader -->
       <div class="p-4 bg-black/20 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -939,7 +931,7 @@
 <!-- ============================================================== -->
 {#if isCreateModalOpen}
   <div class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl w-full max-w-4xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 text-[#E2E8F0] font-sans">
+    <div class="bg-[var(--surface)] border border-white/10 rounded-2xl w-full max-w-4xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 text-[#E2E8F0] font-sans">
       <!-- Toppbar -->
       <div class="p-4 bg-black/20 border-b border-white/10 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
@@ -1412,7 +1404,7 @@
 <!-- ============================================================== -->
 {#if isImageModalOpen}
   <div class="fixed inset-0 bg-black/90 backdrop-blur-md z-[70] flex items-center justify-center p-4">
-    <div class="bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150 text-[#E2E8F0] font-sans">
+    <div class="bg-[var(--surface)] border border-white/10 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150 text-[#E2E8F0] font-sans">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
         <div class="flex items-center gap-2">
           <ImageIcon class="w-5 h-5 text-[#F471B5]" />

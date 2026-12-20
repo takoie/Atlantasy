@@ -737,6 +737,7 @@ export const getIndividualLeaderboard = query({
 export const getLeagueFunStats = query({
   args: {
     timeframe: v.optional(v.string()), // "round" | "month" | "season"
+    monthKey: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const timeframe = args.timeframe || "round";
@@ -744,7 +745,7 @@ export const getLeagueFunStats = query({
     const allRooms = await ctx.db.query("rooms").collect();
     const settings = await ctx.db.query("league_settings").first();
     const currentGw = settings?.currentGameweek ?? 1;
-    const month = await resolveCurrentMonth(ctx, currentGw);
+    const month = await resolveMonth(ctx, currentGw, args.monthKey);
 
     const roomMap = new Map<string, any>();
     for (const r of allRooms) {
@@ -976,7 +977,7 @@ export const getLeagueFunStats = query({
       new Set(allGwScores.map((s) => s.gameweek))
     ).sort((a, b) => a - b);
     const graphGws =
-      timeframe === "month" && gameweeksInWindow.length > 0
+      timeframe === "month"
         ? gameweeksInWindow
         : allGraphGws;
     const graphGwSet = new Set(graphGws);

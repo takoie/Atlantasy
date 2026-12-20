@@ -4,67 +4,29 @@
     Square,
     Copy,
     X,
-    Trophy,
-    Wifi,
-    Radio,
+    ChevronDown, UserRound, Info,
     LogOut,
     LogIn,
-    User,
   } from "lucide-svelte";
-  import { onMount, onDestroy } from "svelte";
+  import { onMount } from "svelte";
   import { getCurrentWindow } from "@tauri-apps/api/window";
 
   let {
-    currentGw = 1,
-    isConvexConnected = true,
-    deadlineEpoch = null,
-    deadlineLabel = "GW 1",
+    heading, onOpenLicenses, onProfile,
     currentUser = null,
     onLogin = () => {},
     onLogout = () => {},
   }: {
-    currentGw?: number;
-    isConvexConnected?: boolean;
-    deadlineEpoch?: number | null;
-    deadlineLabel?: string;
+    heading:string; onOpenLicenses:()=>void; onProfile:()=>void;
     currentUser?: any;
     onLogin?: () => void;
     onLogout?: () => void;
   } = $props();
 
+  let accountMenu=$state<HTMLDivElement>();
   let isMaximized = $state(false);
   let appWindow: any = null;
   let headerElement: HTMLElement | null = $state(null);
-
-  // Countdown state
-  let targetDeadline = $derived(
-    deadlineEpoch || (Date.now() + (6 * 24 + 18) * 3600 * 1000) // Standard neste fredag deadline
-  );
-
-  let timeLeft = $state({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-    isExpired: false,
-  });
-
-  let timerInterval: any = null;
-
-  function updateCountdown() {
-    const diff = targetDeadline - Date.now();
-    if (diff <= 0) {
-      timeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true };
-      return;
-    }
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-    timeLeft = { days, hours, minutes, seconds, isExpired: false };
-  }
 
   async function syncWindowState() {
     try {
@@ -75,18 +37,18 @@
     } catch {}
   }
 
-  onMount(async () => {
-    updateCountdown();
-    timerInterval = setInterval(updateCountdown, 1000);
-
+  onMount(() => {
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
     try {
       appWindow = getCurrentWindow();
-      if (appWindow) {
-        await syncWindowState();
-        await appWindow.onResized(syncWindowState);
-      }
-    } catch (err) {
-      console.warn("Tauri API ikke tilgjengelig (kjører i nettleser):", err);
+      void syncWindowState();
+      appWindow.onResized(syncWindowState).then((stop: () => void) => {
+        if (disposed) stop();
+        else unlisten = stop;
+      }).catch(console.warn);
+    } catch {
+      // Nettleseren har ingen Tauri-vindushåndtak.
     }
 
     const handleDblClick = (e: MouseEvent) => {
@@ -116,6 +78,8 @@
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      disposed = true;
+      unlisten?.();
       if (headerElement) {
         headerElement.removeEventListener("dblclick", handleDblClick);
       }
@@ -123,9 +87,7 @@
     };
   });
 
-  onDestroy(() => {
-    if (timerInterval) clearInterval(timerInterval);
-  });
+
 
   async function getWin() {
     if (appWindow) return appWindow;
@@ -177,82 +139,37 @@
 
 <header
   bind:this={headerElement}
-  class="relative h-11 w-full bg-transparent flex items-center justify-between select-none shrink-0 z-40 titlebar-drag-region text-[#E2E8F0] font-sans px-3"
+  class="bar relative w-full bg-transparent items-center select-none shrink-0 z-40 titlebar-drag-region text-[#E2E8F0] font-sans px-3"
   data-tauri-drag-region
 >
-  <!-- Venstre: Usynlig avstandsholder -->
-  <div class="w-8 shrink-0"></div>
+  <h1 class="pointer-events-none">{heading}</h1>
 
-  <!-- Midten: Nøyaktig sentrert "Atlantasy FPL" tittel med rullende fotball animasjon -->
-  <div class="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-    <div class="relative flex items-center justify-center px-6 py-1">
-      <!-- Rullende fotball som fader inn, ruller forbi og fader ut -->
-      <span class="absolute text-sm rolling-football pointer-events-none select-none">
-        ⚽
+  <div class="bar-actions">
+  {#if currentUser}
+    <button class="account titlebar-no-drag" aria-label="Profil" popovertarget="account-menu"
+      onclick={e=>{
+        const rect=e.currentTarget.getBoundingClientRect();
+        if(accountMenu){
+          accountMenu.style.top=rect.bottom+9+"px";
+          accountMenu.style.right=innerWidth-rect.right+"px";
+        }
+      }}>
+      <span class="avatar">
+        {#if currentUser.avatar}<img src={currentUser.avatar} alt="" class="rounded-full size-full object-cover"/>
+        {:else}{currentUser.username.slice(0,2).toUpperCase()}{/if}
       </span>
-
-      <span class="font-extrabold text-sm tracking-wider text-white flex items-center gap-1.5 drop-shadow-sm">
-        <span>Atlantasy</span>
-        <span class="text-[#9FE88D]">FPL</span>
-      </span>
+      <span>{currentUser.username}</span><ChevronDown size={14}/>
+    </button>
+    <div class="account-menu titlebar-no-drag" id="account-menu" popover="auto" bind:this={accountMenu}>
+      <p>{currentUser.role==="admin"?"Administrator":currentUser.fplTeamName||"Spiller"}</p>
+      <button onclick={()=>{accountMenu?.hidePopover();onProfile()}}><UserRound size={16}/>Min profil</button>
+      <button onclick={()=>{accountMenu?.hidePopover();onOpenLicenses()}}><Info size={16}/>Lisenser</button>
+      <button onclick={()=>{accountMenu?.hidePopover();onLogout()}}><LogOut size={16}/>Logg ut</button>
     </div>
-  </div>
-
-  <!-- Høyre: Brukerstatus, Convex Tilkobling & Windows Vinduskontroller -->
-  <div class="flex items-center gap-2 titlebar-no-drag ml-auto">
-    <!-- Brukerstatus & Logg inn / ut -->
-    {#if currentUser}
-      <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/[0.05] border border-white/[0.08] shadow-sm backdrop-blur-sm">
-        <img
-          src={currentUser.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${currentUser.username}`}
-          alt=""
-          class="w-5 h-5 rounded-full bg-white/[0.06] border border-white/[0.1]"
-        />
-        <div class="hidden sm:flex flex-col text-left">
-          <span class="text-xs font-bold text-white leading-tight truncate max-w-[110px]">
-            {currentUser.username}
-          </span>
-          <span class="text-[9px] font-mono text-[#AEB9CC] uppercase leading-tight">
-            {currentUser.role === "admin" ? "Admin" : (currentUser.fplTeamName || "Spiller")}
-          </span>
-        </div>
-        <button
-          type="button"
-          onclick={onLogout}
-          title="Logg ut av bruker"
-          class="p-1 rounded-lg text-[#AEB9CC] hover:text-[#FB6F84] hover:bg-white/[0.09] transition-colors ml-0.5"
-        >
-          <LogOut class="w-3.5 h-3.5" />
-        </button>
-      </div>
-    {:else}
-      <button
-        type="button"
-        onclick={onLogin}
-        class="px-3 py-1 rounded-xl bg-[#9FE88D] hover:bg-[#8ce078] text-[#16380c] font-bold text-xs transition-all shadow-sm flex items-center gap-1.5"
-      >
-        <LogIn class="w-3.5 h-3.5" />
-        <span>Logg inn</span>
-      </button>
-    {/if}
-
-    <!-- Tilkoblingsstatus -->
-    <div
-      class="hidden md:flex items-center gap-1.5 px-2 py-0.5 rounded text-xs text-[#AEB9CC]"
-      title={isConvexConnected
-        ? "Tilkoblet Convex sanntidsdatabase"
-        : "Frakoblet / Prøver å koble til..."}
-    >
-      <Radio
-        class={`w-3.5 h-3.5 ${
-          isConvexConnected ? "text-[#9FE88D] animate-pulse" : "text-[#FB6F84]"
-        }`}
-      />
-      <span class="text-[11px] font-mono">
-        {isConvexConnected ? "Live" : "Offline"}
-      </span>
-    </div>
-
+  {:else}
+    <button class="titlebar-no-drag sync" onclick={onLogin}><LogIn size={16}/>Logg inn</button>
+  {/if}
+  <div class="titlebar-no-drag">
     <!-- Windows Vinduskontroller (Minimer, Maksimer/Gjenopprett, Lukk) -->
     <div class="flex items-center -mr-1">
       <button
@@ -285,36 +202,12 @@
       </button>
     </div>
   </div>
+  </div>
 </header>
 
 <style>
-  @keyframes rollPast {
-    0% {
-      opacity: 0;
-      transform: translateX(-35px) rotate(0deg) scale(0.65);
-    }
-    8% {
-      opacity: 0.9;
-      transform: translateX(-15px) rotate(160deg) scale(1);
-    }
-    30% {
-      opacity: 0.9;
-      transform: translateX(120px) rotate(720deg) scale(1);
-    }
-    38% {
-      opacity: 0;
-      transform: translateX(145px) rotate(900deg) scale(0.65);
-    }
-    100% {
-      opacity: 0;
-      transform: translateX(145px) rotate(900deg) scale(0.65);
-    }
-  }
-
-  .rolling-football {
-    animation: rollPast 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-    left: 0;
-    top: 50%;
-    margin-top: -10px;
-  }
+  .account-menu{position:fixed;inset:auto;margin:0;padding:6px;min-width:186px;max-width:280px;background:var(--surface-2);color:var(--ink);border:1px solid var(--edge);border-radius:16px;box-shadow:0 16px 44px #04091180}
+  .account-menu p{font-size:12px;color:var(--muted);padding:8px 12px;overflow-wrap:anywhere}
+  .account-menu button{display:flex;gap:9px;align-items:center;padding:10px 12px;border-radius:10px;width:100%;font-size:13px}
+  .account-menu button:hover{background:var(--wash);color:var(--link)}
 </style>

@@ -8,12 +8,10 @@
     X,
     Clock,
     ArrowUpRight,
-    ExternalLink,
-    LogOut,
   } from "lucide-svelte";
   import { onMount, onDestroy } from "svelte";
   import { check, type Update } from "@tauri-apps/plugin-updater";
-  import { relaunch, exit } from "@tauri-apps/plugin-process";
+  import { relaunch } from "@tauri-apps/plugin-process";
   import { invoke } from "@tauri-apps/api/core";
   import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
@@ -61,6 +59,7 @@
   });
 
   export async function checkForUpdates(manual = false) {
+    if (isChecking) return;
     if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) {
       if (manual) {
         status = "error";
@@ -303,7 +302,7 @@
               <span class="text-sm font-mono font-bold text-[#AEB9CC]">{formattedCurrentVersion}</span>
             </div>
 
-            <div class="w-8 h-8 rounded-full bg-white/[0.055] backdrop-blur-sm flex items-center justify-center text-[#9FE88D]">
+            <div class="w-8 h-8 rounded-full bg-[var(--surface)] flex items-center justify-center text-[#9FE88D]">
               <ArrowUpRight class="w-4 h-4" />
             </div>
 
@@ -393,7 +392,7 @@
           <button
             type="button"
             onclick={closeModal}
-            class="px-4 py-2.5 rounded-xl bg-white/[0.055] backdrop-blur-sm hover:bg-white/10 text-xs font-semibold text-[#AEB9CC] hover:text-white transition-colors"
+            class="px-4 py-2.5 rounded-xl bg-[var(--surface)] hover:bg-white/10 text-xs font-semibold text-[#AEB9CC] hover:text-white transition-colors"
           >
             Minn meg på det senere
           </button>
@@ -419,7 +418,7 @@
           <button
             type="button"
             onclick={() => checkForUpdates(true)}
-            class="px-4 py-2.5 rounded-xl bg-white/[0.055] backdrop-blur-sm hover:bg-white/10 text-xs font-bold text-white transition-colors flex items-center gap-1.5"
+            class="px-4 py-2.5 rounded-xl bg-[var(--surface)] hover:bg-white/10 text-xs font-bold text-white transition-colors flex items-center gap-1.5"
           >
             <RefreshCw class="w-4 h-4" />
             <span>Prøv igjen</span>

@@ -107,6 +107,7 @@ export const loginOrRegister = mutation({
     fplTeamName: v.optional(v.string()),
     fplManagerName: v.optional(v.string()),
     preferredRoomId: v.optional(v.id("rooms")),
+    // Godtas fra eldre klienter, men skal aldri endre romnavnet.
     customRoomNickname: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -186,7 +187,12 @@ export const loginOrRegister = mutation({
     }
 
     let userRole = codeRecord.role || "user";
-    let assignedRoomId = codeRecord.targetRoomId || args.preferredRoomId;
+    const existingTeam = args.fplEntryId
+      ? await ctx.db.query("fpl_teams")
+          .withIndex("by_entryId", (q) => q.eq("entryId", args.fplEntryId!))
+          .first()
+      : null;
+    const assignedRoomId = codeRecord.targetRoomId ?? args.preferredRoomId ?? existingTeam?.roomId;
 
     // Sjekk at FPL-laget ikke allerede er stjålet/registrert av en annen bruker
     if (args.fplEntryId) {
@@ -214,8 +220,8 @@ export const loginOrRegister = mutation({
       passwordHash: hash,
       passwordSalt: salt,
       fplEntryId: args.fplEntryId,
-      fplTeamName: args.fplTeamName?.trim(),
-      fplManagerName: args.fplManagerName?.trim() || cleanUsername,
+      fplTeamName: existingTeam?.teamName ?? args.fplTeamName?.trim(),
+      fplManagerName: existingTeam?.managerName ?? (args.fplManagerName?.trim() || cleanUsername),
       roomId: assignedRoomId,
       role: userRole,
       avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanUsername)}`,
@@ -223,47 +229,25 @@ export const loginOrRegister = mutation({
       lastActiveAt: Date.now(),
     });
 
-    // Hvis brukeren oppga et FPL-lag og et rom, knytt laget til rommet
-    if (args.fplEntryId && assignedRoomId) {
-      const existingTeam = await ctx.db
-        .query("fpl_teams")
-        .withIndex("by_entryId", (q) => q.eq("entryId", args.fplEntryId!))
-        .first();
-
-      if (existingTeam) {
-        await ctx.db.patch(existingTeam._id, {
-          userId,
-          roomId: assignedRoomId,
-          teamName: args.fplTeamName || existingTeam.teamName,
-          managerName: args.fplManagerName || existingTeam.managerName,
-          lastUpdated: Date.now(),
-        });
-      } else {
-        await ctx.db.insert("fpl_teams", {
-          entryId: args.fplEntryId,
-          teamName: args.fplTeamName || `${cleanUsername}'s XI`,
-          managerName: args.fplManagerName || cleanUsername,
-          roomId: assignedRoomId,
-          userId,
-          active: true,
-          totalPoints: 0,
-          currentGwPoints: 0,
-          currentGwTransfersCost: 0,
-          lastUpdated: Date.now(),
-        });
-      }
-    }
-
-    // Hvis brukeren oppga et kallenavn for rommet (første person inn), sett romnavnet
-    if (assignedRoomId && args.customRoomNickname?.trim()) {
-      const room = await ctx.db.get(assignedRoomId);
-      if (room) {
-        const cleanNick = args.customRoomNickname.trim();
-        const formattedName = `A${room.roomNumber} - ${cleanNick}`;
-        await ctx.db.patch(assignedRoomId, {
-          name: formattedName,
-        });
-      }
+    if (existingTeam) {
+      await ctx.db.patch("fpl_teams", existingTeam._id, {
+        userId,
+        roomId: assignedRoomId,
+        lastUpdated: Date.now(),
+      });
+    } else if (args.fplEntryId && assignedRoomId) {
+      await ctx.db.insert("fpl_teams", {
+        entryId: args.fplEntryId,
+        teamName: args.fplTeamName || `${cleanUsername}'s XI`,
+        managerName: args.fplManagerName || cleanUsername,
+        roomId: assignedRoomId,
+        userId,
+        active: true,
+        totalPoints: 0,
+        currentGwPoints: 0,
+        currentGwTransfersCost: 0,
+        lastUpdated: Date.now(),
+      });
     }
 
     return {

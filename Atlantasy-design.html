@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlantasy – tre tabellforslag</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px 'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:disabled{opacity:.28;cursor:default}
+button:focus-visible{outline:3px solid #e78824;outline-offset:-3px}
+nav,.flex,.controls,.switch,.brand,.team,.change,.meta,.head,.tabs{display:flex;align-items:center}
+nav{background:#171819;color:white;justify-content:center;gap:28px;padding:12px 4%;font-size:13px;flex-wrap:wrap}
+nav small{color:#c5c6cc;font-size:12px}
+.tabs{gap:4px}
+.tabs button{border-radius:6px;color:#ccced1;font-weight:600;padding:10px 16px}
+.tabs button:hover{background:#383a3c}
+.tabs [aria-pressed=true],.tabs [aria-pressed=true]:hover{background:white;color:#161819}
+nav b{font-size:11px;letter-spacing:1.7px}
+main{max-width:1360px;padding:0 4% 42px;margin:auto}
+.head,.flex{justify-content:space-between;gap:14px}
+.head{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:900;font-size:23px;letter-spacing:-1.25px;gap:9px}
+.brand svg{width:31px;height:30px;color:var(--accent)}
+.controls{gap:18px}
+.switch{gap:5px}
+.switch button,.back{padding:8px 13px;font-weight:600;font-size:13px;border-radius:6px}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.switch button:hover,.back:hover{box-shadow:inset 0 0 0 1px var(--muted)}
+.controls .flex{gap:6px;font-weight:700;font-size:14px}
+.controls .flex button{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;font-size:20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,4.6vw,74px);line-height:1;letter-spacing:-.06em}
+.hero{padding:28px 0 24px}
+.hero p,footer{color:var(--muted);line-height:1.55;font-size:14px}
+.hero p{margin-top:10px}
+.label,.cols,.meta,footer{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.label,.cols,.meta{color:var(--muted)}
+.cols,.row{display:grid;align-items:center;gap:8px;text-align:right;width:100%;grid-template-columns:36px 52px minmax(0,1fr) 78px 76px}
+.cols{padding:13px 12px;border-bottom:1px solid var(--line);letter-spacing:.8px}
+.row{padding:10px 12px;border-bottom:1px solid var(--line);transition:background .13s}
+.row:hover,.row[aria-pressed=true]{background:var(--tint)}
+.row[aria-pressed=true]{box-shadow:inset 4px 0 var(--accent)}
+.rank,.change{text-align:center;justify-content:center;font-weight:800}
+.change{font-size:13px;gap:3px;color:var(--muted)}
+.up{color:var(--up)}.down{color:var(--down)}
+.team{gap:12px;text-align:left;min-width:0}
+.team b{font-size:17px;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team small{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:400}
+.shirt{width:27px;flex-shrink:0;vertical-align:middle}
+.total{font-size:19px;font-weight:800}
+.right{text-align:right}.left{text-align:left}
+footer{margin-top:22px;letter-spacing:.6px;font-weight:500;text-transform:none;font-size:13px}
+.a{--ink:#192d27;--paper:#f9f7f0;--line:#cdd1c7;--accent:#c64124;--muted:#5b685e;--tint:#f6e8d7;--up:#00734a;--down:#c43d20}
+.a h1,.a h2,.a .brand,.a .rank{font-family:Georgia,serif}
+.a .brand{font-style:italic;font-size:28px}
+.a .head{border-bottom:3px double}
+.a .hero{display:flex;align-items:end;justify-content:space-between;gap:20px}
+.a .hero p{max-width:290px}
+.a .table{border-top:2px solid}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:4%}
+aside{min-width:0}
+.story{background:#163a31;color:#fcf7e9;padding:25px;position:relative;overflow:hidden}
+.story .label{color:#cbdfbf}
+.story h2{font-size:clamp(26px,2.7vw,42px);line-height:1.05;letter-spacing:-1.2px;margin:20px 0 8px;overflow-wrap:anywhere}
+.story p{font-size:14px;line-height:1.6;color:#d1e1dc}
+.story .shirt{width:46px}
+.spark{display:block;margin-top:18px;width:100%;overflow:visible}
+.movers{margin-top:24px;border-top:2px solid;padding-top:14px}
+.movers h2{font-size:24px;letter-spacing:-1px;margin-bottom:8px}
+.movers button{width:100%;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+.movers button:hover{text-decoration:underline}
+.b{--ink:#f3f2ff;--paper:#110f26;--muted:#b7b4d1;--line:#353353;--accent:#c9ff4d;--tint:#292744;--up:#c9ff4d;--down:#ff91ae}
+.b .brand,.b h1{font-style:italic;text-transform:uppercase;font-weight:950}
+.b .hero,.c .hero{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.b .switch button[aria-pressed=true]{background:var(--accent)}
+.b .row,.b .cols{grid-template-columns:36px 44px minmax(170px,1fr) 68px 67px}
+.race{display:grid;grid-template-columns:minmax(0,1fr) 49%;background:#1b1933;border-radius:16px;overflow:hidden}
+.b .row{height:47px;border-color:#ffffff0c}
+.b .cols,.axis{height:42px}
+.axis{display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.track{min-width:0;background:linear-gradient(90deg,#18162e,#222044)}
+.track svg{width:100%;display:block}
+.track g{cursor:pointer}
+.track g:hover path{stroke-width:7;opacity:1}
+.b .team small{display:none}
+.b .team b{font-size:16px}
+.chosen{border-left:3px solid var(--accent);padding:6px 0 6px 16px;font-size:14px;line-height:1.6}
+.chosen b{display:block;color:var(--accent);font-size:18px}
+.c{--ink:#122e45;--paper:#edf3f7;--muted:#50677b;--line:#d7e1e9;--accent:#1553e3;--tint:#e2edff;--up:#007544;--down:#bf3347}
+.c .head{border:0}
+.c .brand{color:var(--accent)}
+.c .hero{padding:15px 0 24px}
+.c h1{font-size:37px}
+.c .table{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden}
+.c .row,.c .cols{grid-template-columns:36px 44px minmax(185px,1fr) minmax(260px,40%) 76px 76px}
+.c .row{padding-block:5px}
+.c .team b{font-size:15px}
+.c .team small{margin-left:auto;margin-right:16px}
+.c .shirt{width:22px}
+.c .total{font-size:16px}
+.c .cols{background:#f8fbff}
+.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
+.cells span{padding:8px 0;border-radius:4px;font-weight:650;font-size:13px}
+.c .chosen{border:0;padding:0;text-align:right}
+.c .chosen b{display:inline;margin-right:10px}
+.legend{display:flex;justify-content:end;align-items:center;gap:5px;margin-top:12px;color:var(--muted);font-size:12px}
+.legend i{width:24px;height:12px;border-radius:2px}
+@media(max-width:1000px){
+.spread{grid-template-columns:minmax(0,1fr) 31%;gap:2%}.story{padding:18px}
+.team small{display:none}.race{grid-template-columns:minmax(0,1fr) 52%}
+.b .row,.b .cols{grid-template-columns:26px 36px minmax(0,1fr) 46px 54px}
+.c .row,.c .cols{grid-template-columns:26px 36px minmax(0,1fr) 36% 55px 54px}
+nav{gap:10px}nav small{display:none}
+}
+@media(max-width:760px){
+nav b{display:none}nav{padding:8px 2px}.tabs{width:100%;justify-content:center}
+.tabs button{font-size:12px;padding:10px 7px}.tabs span{display:none}
+main{padding:0 3% 28px}.head,.hero{flex-wrap:wrap;padding:16px 0;gap:10px!important}
+.controls{justify-content:space-between;width:100%;gap:4px}.switch button{padding:7px;font-size:12px}
+.spread,.race{display:flex;flex-direction:column}.a .hero p{max-width:none;margin:0}
+.a .table{margin-bottom:18px}.story .spark{max-width:340px}
+.cols,.row,.b .cols,.b .row{grid-template-columns:23px 30px minmax(0,1fr) 43px 45px;gap:4px;padding-inline:5px}
+.cols{font-size:9px}.team{gap:6px}.team b,.b .team b,.c .team b{font-size:14px}
+.shirt{width:21px}.total{font-size:15px}.change{font-size:12px}
+.track{order:2}.b .chosen,.c .chosen{text-align:left;font-size:13px}
+.c .row,.c .cols{grid-template-columns:22px 26px minmax(0,1fr) 33% 37px;gap:4px}
+.c .row .weekly,.c .cols .weekly,.c .team svg{display:none}.cells{gap:2px}
+.cells span,.cells b{font-size:10px}.c .cols{letter-spacing:0}
+}
+</style>
+<nav aria-label="Velg designforslag"><b>Designforslag</b><div class="tabs"></div><small>Fiktive ligadata</small></nav>
+<main></main>
+<script>
+const names=['Kald Kaffe FC','Fjordkraft XI','Haaland i taket','Benkesliterne','VAR det mål?','Søndagslaget','Ingen kommentar','Tiki Taknes','Gressallergi','FC Overtid','Knekt Kork','Null baklengs'];
+const rooms=['Nordlys','Vestfløyen','Utsikten','Havblikk','Loftet','Kroken'];
+const colors=['#f35636','#1c7bdb','#f8cb38','#039b77','#bc73ed','#eb5985','#639ce9','#94b93b','#ea8939','#27adbd','#e15e61','#9179eb'];
+const base=[840,826,814,812,802,799,785,782,776,770,765,757];
+const points=[[66,52,81,49,75,63],[54,79,45,80,53,79],[77,54,64,49,62,88],[49,87,53,76,85,42],[84,42,51,83,41,97],[50,55,89,54,84,47],[65,52,86,61,47,81],[77,48,74,51,87,62],[62,85,41,78,53,74],[82,43,83,57,80,39],[40,83,48,76,48,85],[48,71,59,47,63,58]];
+const options=['Sportsavisen','Posisjonskampen','Formtabellen'];
+let mode=0,round=5,period=0,selected=4;
+const sum=(i,r)=>points[i].slice(0,r+1).reduce((a,b)=>a+b,0);
+function score(i,r){return period===0?base[i]+sum(i,r):period===1?sum(i,r):points[i][r]}
+function order(r){return names.map((_,i)=>i).sort((i,j)=>score(j,r)-score(i,r)||base[j]-base[i])}
+const rank=(i,r)=>order(r).indexOf(i)+1;
+const delta=i=>rank(i,round-1)-rank(i,round);
+const move=i=>'<span class="change '+(delta(i)>0?'up':delta(i)<0?'down':'')+'">'+(delta(i)?(delta(i)>0?'▲ ':'▼ ')+Math.abs(delta(i)):'–')+'</span>';
+const fmt=n=>n.toLocaleString('nb-NO');
+const team=i=>'<span class="team" title="'+names[i]+' · '+rooms[i%6]+'">'+shirt(i)+'<b>'+names[i]+'</b><small>'+rooms[i%6]+'</small></span>';
+function shirt(i){return `<svg class="shirt" aria-hidden="true" viewBox="0 0 36 34"><path d="M12 2L4 5 0 15 7 18 9 14V32H27V14L29 18 36 15 32 5 24 2Q18 10 12 2" fill="${colors[i]}"/><path fill="none" stroke="#fff" opacity=".8" stroke-width="3" d="${['M10 10L26 26','M14 7V32M22 7V32','M9 13H27M9 21H27','M9 10L18 17 27 10'][i%4]}"/><path d="M12 2Q18 12 24 2" stroke="#152c43" stroke-width="2" fill="none"/></svg>`}
+const act=(cmd,txt,label='',more='')=>`<button data-act="${cmd}" ${label?'aria-label="'+label+'"':''} ${more}>${txt}</button>`;
+function chart(){
+const rs=Array.from({length:round+1},(_,i)=>i),x=r=>14+272*r/round,y=r=>14+(rank(selected,r)-1)*7.6;
+return `<svg class="spark" viewBox="0 0 300 134" role="img" aria-label="Plassering per runde: ${rs.map(r=>rank(selected,r)).join(', ')}">${[14,56,98].map(h=>'<path d="M0 '+h+'H300" stroke="#ffffff33" stroke-dasharray="3 4"/>').join('')}<polyline fill="none" stroke="#e1fa96" stroke-width="3" points="${rs.map(r=>x(r)+','+y(r)).join(' ')}"/>${rs.map(r=>`<circle cx="${x(r)}" cy="${y(r)}" r="10" fill="#def396"/><text x="${x(r)}" y="${y(r)+4}" text-anchor="middle" fill="#17372d" font-size="11" font-weight="bold">${rank(selected,r)}</text><text x="${x(r)}" y="124" text-anchor="middle" fill="#b8d2c7" font-size="11">R${r+13}</text>`).join('')}</svg>`
+}
+function track(){
+const path=i=>{
+const a=(rank(i,round-1)-.5)*47,b=(rank(i,round)-.5)*47;
+const hot=i===selected;
+return `<g data-act="team:${i}"><title>${names[i]} · ${rank(i,round-1)} → ${rank(i,round)}</title><path d="M45 ${a}C210 ${a} 230 ${b} 395 ${b}" fill="none" stroke="${hot?'#c9ff4d':colors[i]}" opacity="${hot?1:.65}" stroke-width="${hot?6:3.5}"/>${[a,b].map((v,j)=>`<circle cx="${j?395:45}" cy="${v}" r="${hot?8:5}" fill="${hot?'#c9ff4d':colors[i]}"/><text x="${j?424:16}" y="${v+5}" text-anchor="middle" fill="${hot?'#c9ff4d':'#dddaf4'}" font-size="15" font-weight="700">${rank(i,round-1+j)}</text>`).join('')}</g>`
+};
+return `<div class="track"><div class="axis label"><span>Runde ${round+12}</span><span>Runde ${round+13}</span></div><svg viewBox="0 0 440 564" height="564" preserveAspectRatio="none" aria-label="Endring siden forrige runde">${order(round).map((_,j)=>'<path d="M40 '+(j*47+23.5)+'h360" stroke="#ffffff0d"/>').join('')}${order(round).filter(i=>i!==selected).map(path).join('')+path(selected)}</svg></div>`
+}
+const palette=['#eef3f8','#d6e7ff','#abcdfd','#669ef6','#275fc1','#123d87'];
+function heat(i){
+return '<span class="cells">'+points[i].map((p,r)=>{
+const level=Math.max(0,Math.min(5,Math.floor(p/10)-4));
+return r>round?'<span>·</span>':`<span style="background:${palette[level]};color:${level>3?'white':'#102944'}" title="Runde ${r+13} · ${p} poeng">${p}</span>`
+}).join('')+'</span>'}
+function table(){
+const history=mode===2?'<span class="cells">'+points[0].map((_,r)=>'<b>R'+(r+13)+'</b>').join('')+'</span>':'';
+return `<div class="table"><div class="cols"><span>#</span><span title="Endring i plassering">+/−</span><span class="left">Lag</span>${history}<span class="weekly">${mode===2?'Snitt':period===2?'Sist':'R'+(round+13)}</span><span>${['Totalt','Des.','Poeng'][period]}</span></div>${order(round).map((i,j)=>act('team:'+i,`<span class="rank">${j+1}</span>${move(i)}${team(i)}${mode===2?heat(i):''}<span class="weekly">${mode===2?(sum(i,round)/(round+1)).toLocaleString("nb-NO",{maximumFractionDigits:1}):points[i][round-(period===2?1:0)]}</span><b class="total">${fmt(score(i,round))}</b>`,names[i]+', plass '+(j+1)+', endring '+delta(i)+', '+score(i,round)+' poeng','class="row" aria-pressed="'+(selected===i)+'"')).join('')}</div>`
+}
+function story(){
+const movers=order(round).sort((a,b)=>delta(b)-delta(a)).filter(i=>delta(i)>0).slice(0,3);
+return `<aside><div class="story"><div class="flex"><span class="label">Valgt lag · ${rooms[selected%6]}</span>${shirt(selected)}</div><h2>${names[selected]}</h2><p>${message()}<br>${gap()}</p>${chart()}</div><div class="movers"><h2>Rundens klatrere</h2>${movers.map(i=>act('team:'+i,team(i)+move(i),'','class="flex"')).join('')||'Ingen endringer'}</div></aside>`
+}
+function message(){return 'Fra '+rank(selected,round-1)+'. til '+rank(selected,round)+'. plass · '+points[selected][round]+' p denne runden'}
+function gap(){
+const n=rank(selected,round),i=order(round)[n===1?1:n-2];
+if(score(selected,round)===score(i,round))return "Lik poengsum som "+names[i];return Math.abs(score(selected,round)-score(i,round))+' p '+(n===1?'foran ':'bak ')+names[i]}
+function draw(){
+document.body.className='abc'[mode];
+document.querySelector('.tabs').innerHTML=options.map((o,i)=>act('mode:'+i,'<span>0'+(i+1)+' &nbsp; </span>'+o,'','aria-pressed="'+(mode===i)+'"')).join('');
+const header=`<div class="head"><div class="brand"><svg viewBox="0 0 32 30" aria-hidden="true"><path fill="currentColor" d="M0 28 13 2h7L7 28zm11 0 10-20 11 20h-8l-3-7-3 7z"/></svg>Atlantasy</div><div class="controls"><div class="switch">${['Sesong','Desember','Runde'].map((o,i)=>act('period:'+i,o,'','aria-pressed="'+(period===i)+'"')).join('')}</div><div class="flex">${act('round:-1','‹','Forrige runde',round===1?'disabled':'')}Runde ${round+13}${act('round:1','›','Neste runde',round===5?'disabled':'')}</div></div></div>`;
+const info=`<div class="chosen" aria-live="polite"><b>${names[selected]}</b>${message()}<br>${gap()}</div>`;
+const hero=`<div class="hero"><h1>${['Ligatabellen','Kampen om plassene','Form og poeng'][mode]}</h1>${mode===0?'<p>Velg et lag for å følge plasseringen fra runde til runde.</p>':info}</div>`;
+document.querySelector('main').innerHTML=header+hero+(mode===0?'<div class="spread">'+table()+story()+'</div>':mode===1?'<div class="race">'+track()+table()+'</div>':table()+'<div class="legend">Lav poengsum '+palette.map(c=>'<i style="background:'+c+'"></i>').join('')+' Høy poengsum</div>')+`<footer>Endring siden runde ${round+12} · Velg lag i tabellen for å følge det. ${mode===2?'Fargefeltene viser rundepoeng. ':''}Eksempeldata for 12 lag · Desember omfatter runde 13–18.</footer>`;
+}
+document.addEventListener('click',e=>{
+const button=e.target.closest('[data-act]');if(!button)return;
+const [key,v]=button.dataset.act.split(':'),n=Number(v);
+if(key==='mode')mode=n;
+if(key==='team')selected=n;
+if(key==='period')period=n;
+if(key==='round')round+=n;
+draw();
+const next=document.querySelector('button[data-act="'+button.dataset.act+'"]');
+if(e.detail===0)next?.focus({preventScroll:true});
+if(key==='team'&&innerWidth<=760)document.querySelector(mode===0?'aside':mode===1?'.track':'.chosen').scrollIntoView({block:'nearest'});
+});
+draw();
+</script></html>

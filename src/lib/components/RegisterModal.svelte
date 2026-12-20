@@ -43,7 +43,7 @@
 {#if isOpen}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 text-[#E2E8F0] font-sans">
     <div
-      class="w-full max-w-md bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in duration-150"
+      class="w-full max-w-md bg-[var(--surface)] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in duration-150"
     >
       <!-- Header -->
       <div class="p-4 border-b border-white/10 bg-black/20 flex items-center justify-between">

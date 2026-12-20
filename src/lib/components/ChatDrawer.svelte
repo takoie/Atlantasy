@@ -5,9 +5,6 @@
     Lock,
     Users,
     X,
-    Sparkles,
-    Trophy,
-    Crown,
     Pencil,
     Trash2,
     Check,
@@ -20,7 +17,6 @@
     Link2,
     Image as ImageIcon,
     Smile,
-    Zap,
     Paperclip,
     Search,
     ExternalLink,
@@ -36,7 +32,6 @@
     currentUser = null,
     currentRoom = null,
     users = [],
-    rooms = [],
     standingLeaders = null,
     activeChannel = "banter", // "banter" | "room"
     onClose = () => {},
@@ -445,10 +440,10 @@
 
   $effect(() => {
     // Sporer endringer i meldinger, aktiv kanal og om chatten åpnes
-    const _len = messages?.length || 0;
-    const _ch = activeChannel;
-    const _open = isOpen;
-    const _full = isFullPage;
+    void messages?.length;
+    void activeChannel;
+    void isOpen;
+    void isFullPage;
 
     if (chatContainer && !editingMessageId) {
       scrollToBottom(false);
@@ -1111,7 +1106,7 @@
 {#if isFullPage}
   <!-- FULLSKJERM / SIDEVISNING (DaisyUI Dim Theme) -->
   <div
-    class="flex-1 flex flex-col h-full bg-white/[0.055] backdrop-blur-sm rounded-2xl border border-white/10 shadow-sm overflow-hidden text-[#E2E8F0] font-sans"
+    class="flex-1 flex flex-col h-full bg-[var(--surface)] rounded-2xl border border-white/10 shadow-sm overflow-hidden text-[#E2E8F0] font-sans"
   >
     <!-- Header -->
     <div
@@ -1230,7 +1225,7 @@
   ></button>
 
   <aside
-    class="fixed top-0 right-0 h-full w-full max-w-md bg-white/[0.055] backdrop-blur-sm border-l border-white/10 shadow-2xl z-50 flex flex-col justify-between select-none animate-in slide-in-from-right duration-200 text-[#E2E8F0] font-sans"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-[var(--surface)] border-l border-white/10 shadow-2xl z-50 flex flex-col justify-between select-none animate-in slide-in-from-right duration-200 text-[#E2E8F0] font-sans"
   >
     <div
       class="p-4 border-b border-white/10 bg-black/20 flex items-center justify-between shrink-0"

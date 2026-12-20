@@ -277,7 +277,7 @@
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: thin;
-    scrollbar-color: #9fe88d #141b27;
+    scrollbar-color: #9fe88d var(--inset-bg);
     padding-bottom: 6px;
   }
 
@@ -286,18 +286,18 @@
   }
 
   .cup-scroll-container::-webkit-scrollbar-track {
-    background: #141b27;
+    background: var(--inset-bg);
     border-radius: 8px;
-    border: 1px solid #2c3850;
+    border: 1px solid var(--edge);
   }
 
   .cup-scroll-container::-webkit-scrollbar-thumb {
     background: #9fe88d;
     border-radius: 8px;
-    border: 2px solid #141b27;
+    border: 2px solid var(--inset-bg);
   }
 
   .cup-scroll-container::-webkit-scrollbar-thumb:hover {
-    background: #bbf7ab;
+    background: var(--link);
   }
 </style>

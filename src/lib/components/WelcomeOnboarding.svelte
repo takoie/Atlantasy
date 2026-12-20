@@ -1,16 +1,13 @@
 <script lang="ts">
+  const brandIcon = new URL("../../../app-icon.svg", import.meta.url).href;
   import {
-    Trophy,
     KeyRound,
     AlertCircle,
     ArrowRight,
     ArrowLeft,
     Users,
     Lock,
-    Sparkles,
     CheckCircle2,
-    Shield,
-    User,
     Shirt,
   } from "lucide-svelte";
   import { formatConvexError } from "$lib/utils/formatError";
@@ -35,7 +32,7 @@
     onValidateStep1?: (data: any) => Promise<{ valid: boolean; role?: string; targetRoomId?: string | null }>;
   } = $props();
 
-  let mode = $state<"register" | "login">("register");
+  let mode = $state<"register" | "login">("login");
   let step = $state<1 | 2>(1);
 
   // Skjemadata
@@ -44,7 +41,6 @@
   let inviteCode = $state("");
   let selectedFplEntryId = $state<number | null>(null);
   let selectedRoomId = $state("");
-  let customRoomNickname = $state("");
 
   let errorMessage = $state("");
   let isSubmitting = $state(false);
@@ -56,12 +52,6 @@
     fplTeams.filter((team) => !users.some((u) => u.fplEntryId === team.entryId))
   );
 
-  // Finn ut hvilket rom som er valgt for å sjekke om det er første person
-  let selectedRoom = $derived(rooms.find((r) => r._id === selectedRoomId));
-  let isFirstInRoom = $derived(
-    selectedRoom ? (!selectedRoom.teams || selectedRoom.teams.length === 0 || !selectedRoom.name.includes(" - ")) : false
-  );
-
   // Finn valgt FPL-lag
   let selectedTeamObj = $derived(
     fplTeams.find((t) => t.entryId === selectedFplEntryId)
@@ -69,6 +59,7 @@
 
   // Valider Steg 1 og gå til Steg 2
   async function handleProceedToStep2() {
+    if (isValidating) return;
     errorMessage = "";
     if (!username.trim()) {
       errorMessage = "Vennligst oppgi et brukernavn.";
@@ -100,12 +91,8 @@
       ])) as any;
 
       if (res && res.valid) {
-        if (res.targetRoomId) {
-          validatedTargetRoomId = res.targetRoomId;
-          selectedRoomId = res.targetRoomId;
-        } else if (!selectedRoomId && rooms.length > 0) {
-          selectedRoomId = rooms[0]._id;
-        }
+        validatedTargetRoomId = res.targetRoomId ?? null;
+        selectedRoomId = validatedTargetRoomId ?? selectedTeamObj?.roomId ?? "";
         step = 2;
       }
     } catch (err: any) {
@@ -126,10 +113,10 @@
       }
     }
 
-    if (mode === "register") {
-      if (!selectedRoomId && rooms.length > 0) {
-        selectedRoomId = rooms[0]._id;
-      }
+    if (isSubmitting) return;
+    if (mode === "register" && rooms.length && !selectedRoomId) {
+      errorMessage = "Velg rommet du tilhører.";
+      return;
     }
 
     isSubmitting = true;
@@ -144,11 +131,8 @@
           username: username.trim(),
           password: password.trim(),
           inviteCode: mode === "register" ? inviteCode.trim().toUpperCase() : undefined,
-          fplEntryId: selectedFplEntryId ?? undefined,
-          fplTeamName: selectedTeamObj?.teamName || undefined,
-          fplManagerName: selectedTeamObj?.managerName || username.trim(),
-          preferredRoomId: selectedRoomId || undefined,
-          customRoomNickname: customRoomNickname.trim() || undefined,
+          fplEntryId: mode === "register" ? selectedFplEntryId ?? undefined : undefined,
+          preferredRoomId: mode === "register" ? selectedRoomId || undefined : undefined,
         }),
         timeoutPromise,
       ])) as any;
@@ -170,15 +154,15 @@
 </script>
 
 <div
-  class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 select-none overflow-y-auto"
+  class="fixed inset-0 z-50 welcome-screen flex items-center justify-center p-4 select-none overflow-y-auto"
 >
   <div
-    class="relative w-full max-w-md bg-white/[0.055] backdrop-blur-sm border border-white/10 rounded-2xl shadow-2xl p-5 md:p-6 space-y-4 my-auto text-[#E2E8F0] font-sans"
+    class="relative w-full max-w-md bg-[var(--surface)] border border-white/10 rounded-2xl shadow-2xl p-5 md:p-6 space-y-4 my-auto text-[#E2E8F0] font-sans"
   >
     <!-- Tittel -->
     <div class="text-center pt-1">
-      <h1 class="text-xl sm:text-2xl font-black text-white tracking-wide">
-        Velkommen til <span class="text-[#9FE88D]">Atlantasy</span>
+      <h1 class="brand-lockup justify-center">
+        <img src={brandIcon} alt="" /> Atlantasy <span>FPL</span>
       </h1>
     </div>
 
@@ -197,7 +181,7 @@
             : "text-[#AEB9CC] hover:text-white"
         }`}
       >
-        <span>Ny spiller (registrer)</span>
+        <span>Ny spiller</span>
       </button>
 
       <button
@@ -310,7 +294,7 @@
                 type="text"
                 bind:value={inviteCode}
                 onkeydown={(e) => e.key === "Enter" && handleProceedToStep2()}
-                placeholder="Kode får du av Stian!"
+                placeholder="Invitasjonskode"
                 class="w-full px-3.5 py-2 rounded-xl bg-black/20 border border-white/10 text-white font-mono uppercase focus:border-[#9FE88D] focus:outline-none"
               />
               <p class="text-[11px] text-[#AEB9CC] mt-1">
@@ -349,11 +333,15 @@
             <div>
               <label for="onboard-fpl-team" class="block font-semibold text-[#E2E8F0] mb-1 flex items-center gap-1.5">
                 <Shirt class="w-3.5 h-3.5 text-[#70E1F8]" />
-                <span>Velg ditt offisielle FPL-lag:</span>
+                <span>FPL-lag</span>
               </label>
               <select
                 id="onboard-fpl-team"
                 bind:value={selectedFplEntryId}
+                onchange={(event) => {
+                  const team = fplTeams.find((t) => t.entryId === Number(event.currentTarget.value));
+                  if (!validatedTargetRoomId && team?.roomId) selectedRoomId = team.roomId;
+                }}
                 class="w-full px-3.5 py-2.5 rounded-xl bg-black/20 border border-white/10 text-white focus:border-[#9FE88D] focus:outline-none"
               >
                 <option value={null}>-- Jeg velger lag senere / ikke på listen ennå --</option>
@@ -374,7 +362,7 @@
             <div>
               <label for="onboard-room" class="block font-semibold text-[#E2E8F0] mb-1 flex items-center gap-1.5">
                 <Users class="w-3.5 h-3.5 text-[#9FE88D]" />
-                <span>Velg ditt rom (A1–A12):</span>
+                <span>Ditt rom</span>
               </label>
               {#if validatedTargetRoomId}
                 <div class="p-2.5 rounded-xl bg-black/20 border border-white/10 text-white font-semibold flex items-center justify-between">
@@ -387,6 +375,7 @@
                   bind:value={selectedRoomId}
                   class="w-full px-3.5 py-2.5 rounded-xl bg-black/20 border border-white/10 text-white focus:border-[#9FE88D] focus:outline-none"
                 >
+                  <option value="" disabled>Velg rom</option>
                   {#each rooms as room}
                     <option value={room._id}>
                       {room.name} ({room.teams?.length || 0} spillere)
@@ -395,30 +384,6 @@
                 </select>
               {/if}
             </div>
-
-            <!-- Kallenavn for rom hvis første person -->
-            {#if selectedRoomId && isFirstInRoom}
-              <div class="p-3.5 rounded-xl bg-[#9FE88D]/10 border border-[#9FE88D]/30 space-y-1.5 animate-in fade-in duration-150">
-                <div class="flex items-center gap-1.5 text-[#9FE88D] font-bold">
-                  <Sparkles class="w-3.5 h-3.5" />
-                  <span>Du er første person i dette rommet!</span>
-                </div>
-                <p class="text-[11px] text-[#AEB9CC]">
-                  Bestem et valgfritt navn for rommet (f.eks. «Gutta Krutt»):
-                </p>
-                <div class="flex items-center gap-2">
-                  <span class="font-mono font-bold text-[#9FE88D] text-sm">
-                    A{selectedRoom?.roomNumber || 1} -
-                  </span>
-                  <input
-                    type="text"
-                    bind:value={customRoomNickname}
-                    placeholder="Romnavn"
-                    class="flex-1 px-3 py-1.5 rounded-lg bg-black/20 border border-[#9FE88D]/40 text-white text-xs focus:border-[#9FE88D] focus:outline-none"
-                  />
-                </div>
-              </div>
-            {/if}
 
             <div class="flex items-center gap-2.5 pt-2">
               <button
@@ -451,7 +416,7 @@
               Brukernavn
             </label>
             <input
-              id="login-username"
+              id="login-username" autocomplete="username"
               type="text"
               bind:value={username}
               placeholder="F.eks. Stian eller Admin"
@@ -465,11 +430,11 @@
               <span>Passord / PIN</span>
             </label>
             <input
-              id="login-password"
+              id="login-password" autocomplete="current-password"
               type="password"
               bind:value={password}
               onkeydown={(e) => e.key === "Enter" && handleSubmit()}
-              placeholder="Skriv inn ditt passord"
+              placeholder="Passord eller PIN"
               class="w-full px-3.5 py-2.5 rounded-xl bg-black/20 border border-white/10 text-white focus:border-[#9FE88D] focus:outline-none"
             />
           </div>

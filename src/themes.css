@@ -1,0 +1,71 @@
+:root {
+  --ink:#eef5fb;
+  --link:var(--accent);
+  --wash:color-mix(in srgb,var(--accent) 13%,transparent);
+  --inset-bg:#101c28;
+  --raised:#354856;
+  --violet:#b4b6ff;
+  --gold:#efcc8b;
+  --positive:#88e7ad;
+  --negative:#ff8692;
+  --glow:#23353b;
+  --rail-glow:#15302d;
+  --heat-1:#20382f; --heat-2:#224d3b; --heat-3:#236144;
+  --heat-4:#22784e; --heat-5:#77cf95; --heat-6:#b7efa5;
+  --heat-low:#f2fff7; --heat-high:#102d23;
+}
+:root[data-palette=blue] {
+  --accent:#91caff;
+  --glow:#213951;
+  --rail-glow:#162d48;
+  --heat-1:#233447; --heat-2:#223d5d; --heat-3:#24517e;
+  --heat-4:#2865a6; --heat-5:#70aff8; --heat-6:#a9dcff;
+  --heat-low:#eff7ff; --heat-high:#102644;
+}
+:root[data-palette=light] {
+  color-scheme:light;
+  --ink:#162f32; --muted:#4c6267; --edge:#cfdfdb;
+  --app-bg:#e7efeb; --app-bg-elev:#f2f7f5;
+  --surface:#fff; --surface-2:#f3f8f6; --inset-bg:#edf5f1;
+  --accent:#97e1b9; --link:#086442; --wash:#d2ecdf;
+  --hairline:#10363424; --hairline-soft:#10363412;
+  --raised:#c9e4d7; --violet:#5348a5; --gold:#855509;
+  --positive:#087447; --negative:#ac3041;
+  --glow:#f4fbf8; --rail-glow:#d6eae0;
+  --heat-1:#eef5f0; --heat-2:#daeee1; --heat-3:#bce5ce;
+  --heat-4:#86d0aa; --heat-5:#21815a; --heat-6:#095b40;
+  --heat-low:#153c2b; --heat-high:#fff;
+}
+[data-palette=light] body{color:var(--ink)}
+[data-palette=light] .shell{--shell:var(--app-bg);--panel:white}
+[data-palette=light] .form-table .data[data-rank="1"]{--medal:#815409;--shade:#faefcf}
+[data-palette=light] .form-table .data[data-rank="2"]{--medal:#45576a;--shade:#e4eaf2}
+[data-palette=light] .form-table .data[data-rank="3"]{--medal:#83442a;--shade:#f6e5d8}
+[data-palette=light] .form-table .data[data-rank]:hover{filter:brightness(.97)}
+[data-palette=light] .field,[data-palette=light] .player .tag{color:white;--ink:white;--muted:#cee4db}
+[data-palette=light] :focus-visible{outline-color:var(--link)}
+
+/* Legacy utility classes used by analysis, onboarding and administration. */
+[data-palette] [class~="text-[#9FE88D]"],[data-palette] [class~="hover:text-[#9FE88D]"]:hover{color:var(--link)}
+[data-palette] [class~="bg-[#9FE88D]"],[data-palette] [class~="hover:bg-[#8ce078]"]:hover{background-color:var(--accent)}
+[data-palette] [class*="bg-[#9FE88D]/"]{background-color:var(--wash)}
+[data-palette] [class~="border-[#9FE88D]"]{border-color:var(--link)}
+[data-palette=light] :is(.text-white,[class~="text-[#E2E8F0]"],[class~="hover:text-white"]:hover){color:var(--ink)}
+[data-palette=light] :is([class*="text-[#AEB9CC]"],[class~="text-[#8A93A6]"]){color:var(--muted)}
+[data-palette=light] [class~="text-[#F4C152]"]{color:var(--gold)}
+[data-palette=light] [class~="text-[#FB6F84]"]{color:var(--negative)}
+[data-palette=light] [class~="text-[#70E1F8]"]{color:#116677}
+[data-palette=light] [class~="text-[#F471B5]"]{color:#a32462}
+[data-palette=light] :is([class*="border-white/"],[class*="divide-white/"]>* ){border-color:var(--edge)}
+[data-palette=light] :is([class^="bg-white/"],[class*=" bg-white/"],[class~="bg-black/10"],[class~="bg-black/20"],[class~="bg-black/30"],[class~="bg-[#141b27]"]){background-color:var(--inset-bg)}
+[data-palette=light] [class*="hover:bg-white/"]:hover{background-color:var(--wash)}
+@media(max-height:660px){
+  .shell .side-menu .bottom>button{padding-block:5px}
+  .shell .side-menu .pitch{margin-bottom:12px}
+}
+
+[data-palette=light] :is([class~="bg-[#361c1c]"],[class~="bg-[#3b2222]"]){background-color:#ffe8eb;border-color:#f3c1c8}
+[data-palette=light] :is([class~="hover:bg-[#452323]"],[class~="hover:bg-[#4a2b2b]"],[class~="hover:bg-[#3b2222]"]):hover{background-color:#f9d6dd}
+[data-palette=light] input::placeholder{color:#576d72}
+[data-palette=light] .pitch{filter:brightness(.63)}
+[data-palette=light] .room-grid [data-drop-room-id] span.uppercase{color:var(--ink)!important}

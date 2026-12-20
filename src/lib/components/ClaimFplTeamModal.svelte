@@ -190,7 +190,7 @@
         <button
           type="button"
           onclick={onClose}
-          class="px-4 py-2 rounded-xl bg-white/[0.055] backdrop-blur-sm hover:bg-white/10 text-xs font-semibold text-[#AEB9CC] hover:text-white transition-colors"
+          class="px-4 py-2 rounded-xl bg-[var(--surface)] hover:bg-white/10 text-xs font-semibold text-[#AEB9CC] hover:text-white transition-colors"
         >
           Avbryt
         </button>

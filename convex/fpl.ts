@@ -1183,27 +1183,20 @@ export const fetchNextDeadline = action({
       const res = await fetch("https://fantasy.premierleague.com/api/bootstrap-static/", { headers: FPL_HEADERS });
       if (!res.ok) throw new Error("Kunne ikke hente bootstrap-static");
       const data = await res.json();
-      const nextEvent =
-        data.events?.find((e: any) => e.is_next) ||
-        data.events?.find((e: any) => !e.finished && new Date(e.deadline_time).getTime() > Date.now()) ||
-        data.events?.[0];
-
+      const events: {id:number; is_current:boolean; finished:boolean; deadline_time:string}[] = data.events ?? [];
+      const current = events.find(e => e.is_current && !e.finished);
+      const nextEvent = events.find(e => !e.finished && Date.parse(e.deadline_time) > Date.now());
       if (!nextEvent) return null;
 
       return {
         gameweek: nextEvent.id,
+        displayWeek: current?.id ?? nextEvent.id,
         name: `GW ${nextEvent.id}`,
         deadlineTime: nextEvent.deadline_time,
         deadlineEpoch: new Date(nextEvent.deadline_time).getTime(),
       };
     } catch {
-      // Fallback
-      return {
-        gameweek: 1,
-        name: "GW 1",
-        deadlineTime: new Date(Date.now() + 6 * 24 * 3600 * 1000).toISOString(),
-        deadlineEpoch: Date.now() + 6 * 24 * 3600 * 1000,
-      };
+      return null;
     }
   },
 });
