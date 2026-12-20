@@ -314,7 +314,7 @@
       {#if connectionProblem}
         <h1 class="text-xl font-bold">Får ikke kontakt med ligaen</h1>
         <p>Vi prøver fortsatt å hente profilen din.</p>
-        <button class="text-[#abf578]" onclick={()=>location.reload()}>Prøv igjen</button>
+        <button class="text-[color:var(--link)]" onclick={()=>location.reload()}>Prøv igjen</button>
       {:else}
         Henter profil …
       {/if}

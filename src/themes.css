@@ -5,7 +5,7 @@
   --shine:var(--logo);
   --wash:color-mix(in srgb,var(--accent) 13%,transparent);
   --inset-bg:#101c28;
-  --raised:#354856;
+  --raised:#354856; --field-edge:#314154; --field-icon:#abc1cb;
   --violet:#b4b6ff;
   --gold:#efcc8b;
   --positive:#88e7ad;
@@ -34,7 +34,7 @@
   --surface:#fff; --surface-2:#f3f8f6; --inset-bg:#edf5f1;
   --accent:#97e1b9; --link:#086442; --wash:#d2ecdf;
   --hairline:#10363424; --hairline-soft:#10363412;
-  --raised:#c9e4d7; --violet:#5348a5; --gold:#855509;
+  --raised:#c9e4d7; --field-edge:#a9c2b9; --field-icon:#4c6267; --violet:#5348a5; --gold:#855509;
   --positive:#087447; --negative:#ac3041;
   --glow:#f4fbf8; --rail-glow:#d6eae0;
   --well:inset 0 2px 7px #09111e42;

@@ -235,11 +235,10 @@
             {#each shown as p (p.elementId)}
               <tr
                 onclick={() => (selectedId = p.elementId === selectedId ? null : p.elementId)}
-                class={`cursor-pointer transition-colors hover:bg-white/[0.06] ${
-                  p.elementId === selectedId ? "bg-[#70E1F8]/10" : ""
-                }`}
+                class="cursor-pointer"
+                class:selected={p.elementId === selectedId}
               >
-                <td class="px-3 py-1.5 sticky left-0 bg-[#1a2231] border-b border-white/[0.05] whitespace-nowrap">
+                <td class="px-3 py-1.5 name sticky left-0 border-b border-white/[0.05] whitespace-nowrap">
                   <div class="flex items-center gap-2">
                     <span class={`w-2 h-2 rounded-full shrink-0 ${statusDot[p.status] ?? "bg-[#AEB9CC]"}`} title={p.news || undefined}></span>
                     <span class="font-bold text-white">{p.webName}</span>
@@ -304,3 +303,16 @@
     Pris, eierandel og xG kommer fra FPL.
   </p>
 </div>
+
+<style>
+  /* Navnekolonnen ligger fast ved sideveis rulling og må være tett. Den får derfor radens
+     fargetone lagt oppå samme bunn som resten av tabellen. */
+  tbody{--row:#141b27}
+  :global([data-palette=light]) tbody{--row:var(--inset-bg)}
+  tbody tr{--tone:transparent;background-color:var(--tone)}
+  tbody tr:hover{--tone:#85b5f414}
+  tbody tr.selected{--tone:#70e1f81a}
+  :global([data-palette=light]) tbody tr:hover{--tone:#0864421a}
+  :global([data-palette=light]) tbody tr.selected{--tone:#08644229}
+  .name{background:linear-gradient(var(--tone) 0 0) var(--row)}
+</style>

@@ -1,20 +1,14 @@
 <script module lang="ts">
   import "../../themes.css";
-  const choices = [
-    {id:"green", name:"Grønn", color:"#88df91"},
+  import {readTheme, saveTheme, type Theme} from "$lib/palette";
+  const choices: {id:Theme; name:string; color:string}[] = [
     {id:"blue", name:"Blå", color:"#77baff"},
+    {id:"green", name:"Grønn", color:"#88df91"},
     {id:"light", name:"Lys", color:"#fff"}
-  ] as const;
-  export type Theme = typeof choices[number]["id"];
-  const key = "atlantasy.palette";
-  function readTheme(): Theme {
-    try { return choices.find(c=>c.id===localStorage.getItem(key))?.id ?? "green"; }
-    catch { return "green"; }
-  }
-  // Lokal kopi, så riktig tema vises før profilen er hentet. Valget på brukeren gjelder.
+  ];
   function applyTheme(id: Theme) {
     document.documentElement.dataset.palette = id;
-    try { localStorage.setItem(key,id); } catch { /* Tilgjengelig i denne økten. */ }
+    saveTheme(id);
   }
   document.documentElement.dataset.palette = readTheme();
 </script>

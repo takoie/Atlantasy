@@ -1,5 +1,6 @@
 <script lang="ts">
-  import SidebarTools, {type Theme} from "$lib/components/SidebarTools.svelte";
+  import SidebarTools from "$lib/components/SidebarTools.svelte";
+  import type { Theme } from "$lib/palette";
   import {
     ChartNoAxesColumn, UserRound, CalendarDays,
     Sparkles, PanelLeftClose, PanelLeftOpen,
