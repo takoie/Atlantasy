@@ -9,6 +9,7 @@
     Coins,
   } from "lucide-svelte";
   import Deadline from "./Deadline.svelte";
+  import Logo from "./Logo.svelte";
 
 
   let {
@@ -41,7 +42,6 @@
     onCheckForUpdates?: () => void;
   } = $props();
 
-  const logo=new URL("../../../app-icon.svg",import.meta.url).href;
   const menu=[
     ["leaderboard","Ligaoversikt",ChartNoAxesColumn],["cup","Cup",Swords],["profile","Spillerprofil",UserRound],
     ["fixtures","Fixtures",CalendarDays],["insights","Ligainnsikt",Sparkles],["players","Spilleranalyse",UserSearch],["prices","Priser",Coins]
@@ -50,7 +50,7 @@
   let step=$derived(menu.findIndex(item=>item[0]===activeView));
 </script>
 <aside class="side-menu" style:--step={step} style:--after-split={step>=sectionStart?1:0}>
-  <div class="brand-lockup"><img src={logo} alt="Atlantasy"/><b>Atlantasy</b></div>
+  <div class="brand-lockup"><Logo/><b>Atlantasy</b></div>
   <nav aria-label="Hovedmeny" class="app-nav">
     {#each menu as [id,label,Icon],i}
       {#if i===sectionStart}<hr/>{/if}
@@ -72,5 +72,16 @@
   </div>
 </aside>
 <style>
+  /* Temafargen glir over navnet omtrent hvert åttende sekund. */
+  .brand-lockup b{position:relative}
+  .brand-lockup b::after{
+    content:"Atlantasy";position:absolute;inset:0;color:transparent;text-shadow:none;pointer-events:none;
+    background:linear-gradient(105deg,transparent 40%,var(--shine) 47% 53%,transparent 60%) 100% 0/300% 100% no-repeat;
+    -webkit-background-clip:text;background-clip:text
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .brand-lockup b::after{animation:shine 8s ease-in-out 1.5s infinite}
+  }
+  @keyframes shine{0%{background-position:100% 0}24%,100%{background-position:0 0}}
   .badge{font-size:10px;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
 </style>

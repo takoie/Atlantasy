@@ -114,7 +114,7 @@ select option { background: var(--surface); color:var(--ink); }
 .titlebar-drag-region { background:var(--app-bg-elev) }
 .welcome-screen { background:radial-gradient(ellipse at top,var(--glow),var(--app-bg) 70%) }
 .welcome-screen .brand-lockup { font-size:28px; margin-bottom:22px }
-.welcome-screen .brand-lockup img { width:52px; height:52px }
+.welcome-screen .brand-lockup svg { width:52px; height:52px }
 .welcome-screen input { min-height:40px; font-size:14px }
 .switchbar button {
   display:flex;

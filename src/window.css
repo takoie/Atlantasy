@@ -19,8 +19,9 @@
 .avatar{border-radius:50%;background:var(--wash);color:var(--link);justify-content:center;width:34px;height:34px}
 .shell .side-menu{grid-area:1/1/3/2;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin}
 .shell .brand-lockup{flex:none;height:var(--top);justify-content:center;gap:9px;font-size:clamp(25px,2vw,29px);letter-spacing:-1.1px}
-.shell .brand-lockup img{width:clamp(48px,3.8vw,54px);height:auto;flex:none}
-.shell .brand-lockup b{font-weight:800;text-shadow:0 0 9px color-mix(in srgb,var(--link) 38%,transparent),0 0 23px color-mix(in srgb,var(--link) 25%,transparent)}
+.shell .brand-lockup :is(img,svg){width:clamp(48px,3.8vw,54px);height:auto;flex:none}
+.shell{--brand-glow:0 0 9px color-mix(in srgb,var(--link) 38%,transparent),0 0 23px color-mix(in srgb,var(--link) 25%,transparent)}
+.shell .brand-lockup b{font-weight:800;text-shadow:var(--brand-glow)}
 .shell .side-menu nav .rail-toggle{width:34px;margin-left:7px;padding:0;justify-content:center;color:var(--muted)}
 .shell .side-menu nav .rail-toggle:hover{color:var(--link);background:none}
 .shell .side-menu nav{position:relative;padding:12px 14px;--row:43px;--split:18px;--split-line:color-mix(in srgb,var(--muted) 45%,transparent);isolation:isolate}
@@ -72,6 +73,20 @@
 .shell .form-table .data{border:0;height:41px;border-radius:9px;margin-top:2px}
 .shell .form-table .data:nth-child(odd):not([data-rank="2"],:hover,.follow){background-color:#ffffff03}
 .shell .form-table .value{border-radius:8px}
+/* Pallplassene trenger litt luft, så lyskanten rundt hver rad synes. */
+.shell .form-table .data:is([data-rank="1"],[data-rank="2"],[data-rank="3"]){margin-top:6px;border-radius:13px;height:45px}
+
+/* Et lysglimt som vandrer rundt kanten. Fargen følger --glint-color, ellers tekstfargen. */
+@property --glint{syntax:"<angle>";inherits:false;initial-value:0deg}
+.glint{position:relative}
+.glint::before{
+  --c:var(--glint-color,currentColor);--dim:color-mix(in srgb,var(--c) 28%,transparent);
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--glint),var(--dim) 0 55%,var(--c) 75%,color-mix(in srgb,var(--c) 45%,white) 80%,var(--dim) 88%);
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)
+}
+@keyframes glint{to{--glint:360deg}}
+@media(prefers-reduced-motion:no-preference){.glint::before{animation:glint var(--glint-time,7s) linear var(--glint-delay,0s) infinite}}
 .shell .form-table .legend{margin:16px 0 36px}
 @media(min-width:901px){
   .shell.compact{--rail:78px}
@@ -84,6 +99,7 @@
 }
 @media(max-height:670px){
   .shell{--top:58px}
+  .shell.desktop .bar-actions .avatar{font-size:10px}
   .shell .side-menu button{padding-block:9px}
   .clock{padding-bottom:6px}
   .shell .side-menu nav{--row:32px;--split:12px;padding-bottom:0}
@@ -121,9 +137,12 @@
 
 .desktop .workspace-body{display:flex;flex-direction:column;min-width:0;min-height:0}
 .desktop .workspace-body>.overview{--table-top:0px;flex:1}
-.shell.desktop .bar{display:grid;grid-template-columns:minmax(auto,1fr) auto minmax(auto,1fr);background:transparent;height:100%;padding:0 14px;gap:20px}
-.desktop .bar h1{grid-column:2;white-space:nowrap}
-.desktop .bar-actions{grid-column:3;justify-self:end;margin-right:138px;display:flex;align-items:center;gap:20px}
+.shell.desktop .bar{display:flex;background:transparent;height:100%;padding:0 14px;gap:20px}
+.desktop .bar-actions .avatar{width:auto;height:min(100%,32px);aspect-ratio:1;font-size:12px}
+.desktop .bar-actions>button{height:100%}
+/* Midt i hele programvinduet: topplinjen starter først etter sidemenyen. */
+.shell.desktop .bar h1{position:absolute;left:calc(50vw - var(--rail));transform:translateX(-50%);white-space:nowrap;font-size:17px;letter-spacing:-.4px;text-shadow:var(--brand-glow)}
+.desktop .bar-actions{position:absolute;top:32px;right:10px;height:calc(var(--top) - 36px);display:flex;align-items:center;gap:20px}
 
 .desktop .app-nav button{box-shadow:none}
 .desktop .app-nav [aria-current=page]:hover{background:#aaffaa12}

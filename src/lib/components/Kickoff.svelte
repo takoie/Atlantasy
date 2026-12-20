@@ -7,7 +7,11 @@
   const ramp=(a:number,b:number)=>clamp((t-a)/(b-a))
   const ease=(v:number)=>v*v*(3-2*v)
   const out=(v:number)=>1-(1-v)**3
-  const green="#abf578"
+  // Oppstarten kjører før temaene er lastet, så den leser valget selv (se SidebarTools).
+  function brand(){
+    try{return localStorage.getItem("atlantasy.palette")==="blue"?"#7dbdff":"#abf578"}catch{return "#abf578"}
+  }
+  const green=brand()
   const white="#edfff0"
   const ink="#101827"
   // The sole meets the ball at 660 ms. The shin then settles on the A's left diagonal.

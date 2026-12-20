@@ -118,14 +118,14 @@
     {@const {room, team, title, final, scope} = leaders}
     <div class="leaders">
       {#if room}
-        <button class="best" disabled={!rooms.data?.some(r => r._id === room.id)} onclick={() => { selectedRoomId = null; table?.revealRoom(room.id) }}>
+        <button class="best glint" disabled={!rooms.data?.some(r => r._id === room.id)} onclick={() => { selectedRoomId = null; table?.revealRoom(room.id) }}>
           <i class="award"><Trophy size={20} /></i>
           <span><small>{final ? "Beste rom" : "Beste rom så langt"} · {scope}</small><strong>{room.name}</strong></span>
           <b>{fmt(room.points)} p</b>
         </button>
       {/if}
       {#if team}
-        <button onclick={() => onOpenProfile(team.id)}>
+        <button class="glint" onclick={() => onOpenProfile(team.id)}>
           <i class="award"><Crown size={20} /></i>
           <span><small>{title} · {scope}</small><strong>{team.name}</strong></span>
           <b>{fmt(team.points)} p</b>
@@ -178,20 +178,8 @@
     transition:box-shadow .25s
   }
   .leaders b{margin-left:auto;align-self:center;font-size:19px}
-  /* Et lysglimt som vandrer rundt kanten. */
-  .leaders button::before{
-    content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
-    --dim:color-mix(in srgb,currentColor 28%,transparent);
-    background:conic-gradient(from var(--glint),var(--dim) 0 55%,currentColor 75%,color-mix(in srgb,currentColor 45%,white) 80%,var(--dim) 88%);
-    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)
-  }
   .leaders button:hover{box-shadow:0 0 22px color-mix(in srgb,currentColor 22%,transparent)}
-  @property --glint{syntax:"<angle>";inherits:false;initial-value:0deg}
-  @keyframes glint{to{--glint:360deg}}
-  @media(prefers-reduced-motion:no-preference){
-    .leaders button::before{animation:glint 7s linear infinite}
-    .leaders button + button::before{animation-delay:-3.5s}
-  }
+  .leaders button + button{--glint-delay:-3.5s}
   section { scroll-margin-top: 5rem; height: max(480px, calc(100% - 72px)); margin-bottom: 1rem; }
   /* Plasseringsgrafen trenger hele høyden sin og ruller med siden. */
   section:has(:global(.studio.grow)) { height: auto; }

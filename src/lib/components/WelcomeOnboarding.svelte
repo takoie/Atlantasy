@@ -1,5 +1,5 @@
 <script lang="ts">
-  const brandIcon = new URL("../../../app-icon.svg", import.meta.url).href;
+  import Logo from "./Logo.svelte";
   import {
     KeyRound,
     AlertCircle,
@@ -162,7 +162,7 @@
     <!-- Tittel -->
     <div class="text-center pt-1">
       <h1 class="brand-lockup justify-center">
-        <img src={brandIcon} alt="" /> Atlantasy <span>FPL</span>
+        <Logo /> Atlantasy <span>FPL</span>
       </h1>
     </div>
 

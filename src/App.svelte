@@ -15,6 +15,7 @@
   import NewsSection from "$lib/components/NewsSection.svelte";
   import CupView from "$lib/components/CupView.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
+  import Tooltip from "$lib/components/Tooltip.svelte";
   import UpdateToast from "$lib/components/UpdateToast.svelte";
   import LicensesModal from "$lib/components/LicensesModal.svelte";
   import ClaimFplTeamModal from "$lib/components/ClaimFplTeamModal.svelte";
@@ -708,3 +709,4 @@
   />
   {/if}
 </main>
+<Tooltip />

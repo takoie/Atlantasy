@@ -124,7 +124,7 @@
       {#each filtered as row (row.room?._id??row.team?.entryId)}
         {@const {room,team}=row}
         {@const id=room?._id ?? team!.entryId}
-        <button aria-expanded={expanded===id} class="gridrow data" data-rank={row.rank} class:follow={team && favorite===team.entryId}
+        <button aria-expanded={expanded===id} class="gridrow data" class:podium={row.rank != null && row.rank <= 3} class:glint={row.rank != null && row.rank <= 3} data-rank={row.rank} class:follow={team && favorite===team.entryId}
           onclick={()=>expanded===id ? expanded=null : showDetails(id)}
           onkeydown={e=>{if(e.key==="Escape") expanded=null}}>
           <span class="rank">{row.rank??"–"}</span>
@@ -180,27 +180,26 @@
   .tablewrap[aria-busy=true] .data{opacity:.6}
   .columns{position:sticky;top:var(--table-top,0px);z-index:2;font-size:11px;font-weight:700;color:var(--muted);background:var(--surface-2);border-radius:11px 11px 0 0;height:39px}
   .data{scroll-margin-top:42px;border-top:1px solid var(--hairline);height:43px}
-  .data[data-rank="1"]{--medal:#dec793;--shade:#353127}
-  .data[data-rank="2"]{--medal:#c1cddc;--shade:#2b3441}
-  .data[data-rank="3"]{--medal:#d9af95;--shade:#342b2a}
-  .data:is([data-rank="1"],[data-rank="2"],[data-rank="3"]){
-    background:linear-gradient(105deg,var(--shade),color-mix(in srgb,var(--shade) 46%,var(--surface)));
-    box-shadow:inset 2px 0 color-mix(in srgb,var(--medal) 50%,transparent)
+  /* Gull, sølv og bronse: medalje på plassen, svak farge fra venstre og et lysglimt rundt raden. */
+  .data[data-rank="1"]{--medal:#f0cf7d;--glint-time:7s}
+  .data[data-rank="2"]{--medal:#c9d6e6;--glint-time:8s;--glint-delay:-3s}
+  .data[data-rank="3"]{--medal:#e0a37e;--glint-time:9s;--glint-delay:-6s}
+  .podium{
+    --glint-color:var(--medal);
+    background:linear-gradient(90deg,color-mix(in srgb,var(--medal) 17%,transparent),color-mix(in srgb,var(--medal) 4%,transparent) 45%,transparent 75%);
+    transition:box-shadow .25s
   }
-  .data:is([data-rank="1"],[data-rank="2"],[data-rank="3"]):hover{filter:brightness(1.16)}
-  .data .rank,.data .num{color:var(--medal,var(--ink))}
-  .data .rank{font-weight:800}
-  @media(prefers-reduced-motion:no-preference){
-    .data[data-rank="1"]{position:relative;overflow:hidden}
-    .data[data-rank="1"]::after{
-      content:"";position:absolute;inset:0;pointer-events:none;
-      background:linear-gradient(112deg,transparent 33%,#ffe9ac24 50%,transparent 67%);
-      animation:leader 6s ease-in-out infinite
-    }
-    @keyframes leader{0%,55%{transform:translateX(-100%)}95%,100%{transform:translateX(100%)}}
+  .podium[data-rank="1"]{box-shadow:0 0 20px color-mix(in srgb,var(--medal) 13%,transparent)}
+  .podium:hover{box-shadow:0 0 22px color-mix(in srgb,var(--medal) 26%,transparent)}
+  .data .num{color:var(--medal,var(--ink))}
+  .data .rank{color:var(--ink);font-weight:800}
+  .podium .rank{
+    justify-self:center;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:12px;color:var(--on-medal,#231c10);
+    background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--medal) 45%,white),var(--medal) 48%,color-mix(in srgb,var(--medal) 72%,black));
+    box-shadow:0 1px 5px #0006
   }
   .data:last-child{border-radius:0 0 11px 11px}
-  .data:hover,.data.follow{background:var(--wash)}
+  .data:not(.podium):is(:hover,.follow){background:var(--wash)}
   .data.follow{box-shadow:inset 3px 0 var(--accent)}
   .data.follow .name{color:var(--link)}
   .name{text-align:left;gap:9px;min-width:0}
@@ -239,6 +238,7 @@
     .gridrow{grid-template-columns:21px 28px minmax(0,1fr) var(--space) 12%;padding:0 3px;gap:1px}
     .seasonal .scores{grid-template-columns:12px repeat(var(--count),minmax(0,1fr)) 12px;gap:1px}
     .value,.columns{font-size:9px}
+    .podium .rank{width:19px;height:19px;font-size:10px}
     .avg,.name :global(svg),.legend span:nth-child(2){display:none}
     .name strong,strong.num,.move{font-size:11px}
     .num{padding-right:1px}

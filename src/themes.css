@@ -1,6 +1,8 @@
 :root {
   --ink:#eef5fb;
   --link:var(--accent);
+  --logo:#abf578;
+  --shine:var(--logo);
   --wash:color-mix(in srgb,var(--accent) 13%,transparent);
   --inset-bg:#101c28;
   --raised:#354856;
@@ -18,7 +20,7 @@
   --heat-low:#f2fff7; --heat-high:#102d23;
 }
 :root[data-palette=blue] {
-  --accent:#91caff;
+  --accent:#91caff; --logo:#7dbdff;
   --glow:#213951;
   --rail-glow:#162d48;
   --heat-1:#233447; --heat-2:#223d5d; --heat-3:#24517e;
@@ -36,6 +38,7 @@
   --positive:#087447; --negative:#ac3041;
   --glow:#f4fbf8; --rail-glow:#d6eae0;
   --well:inset 0 2px 7px #09111e42;
+  --shine:#25b877;
   --well-small:inset 0 1px 5px #09111e3d,0 1px 0 #fff;
   --heat-1:#eef5f0; --heat-2:#daeee1; --heat-3:#bce5ce;
   --heat-4:#86d0aa; --heat-5:#21815a; --heat-6:#095b40;
@@ -43,10 +46,9 @@
 }
 [data-palette=light] body{color:var(--ink)}
 [data-palette=light] .shell{--shell:var(--app-bg);--panel:white}
-[data-palette=light] .form-table .data[data-rank="1"]{--medal:#815409;--shade:#faefcf}
-[data-palette=light] .form-table .data[data-rank="2"]{--medal:#45576a;--shade:#e4eaf2}
-[data-palette=light] .form-table .data[data-rank="3"]{--medal:#83442a;--shade:#f6e5d8}
-[data-palette=light] .form-table .data[data-rank]:hover{filter:brightness(.97)}
+[data-palette=light] .form-table .data[data-rank="1"]{--medal:#b07a12;--on-medal:#fff}
+[data-palette=light] .form-table .data[data-rank="2"]{--medal:#64788d;--on-medal:#fff}
+[data-palette=light] .form-table .data[data-rank="3"]{--medal:#a85a37;--on-medal:#fff}
 [data-palette=light] .field,[data-palette=light] .player .tag{color:white;--ink:white;--muted:#cee4db}
 [data-palette=light] :focus-visible{outline-color:var(--link)}
 
