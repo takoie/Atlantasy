@@ -5,6 +5,7 @@
     ChartNoAxesColumn, UserRound, CalendarDays,
     Sparkles, PanelLeftClose, PanelLeftOpen,
     Swords,
+    DoorOpen,
     Shirt,
     UserSearch,
     Coins,
@@ -21,6 +22,7 @@
     deadlineEpoch = null,
     deadlineLabel = "GW 1",
     cupBadge = null,
+    roomBadge = null,
     isSyncing = false,
     onSync = () => {},
     onSelectView = (_view: string) => {},
@@ -36,6 +38,7 @@
     deadlineEpoch?: number | null;
     deadlineLabel?: string;
     cupBadge?: string | null;
+    roomBadge?: string | null;
     isSyncing?: boolean;
     onSync?: () => void;
     onSelectView?: (view: string) => void;
@@ -46,7 +49,7 @@
   } = $props();
 
   const menu=[
-    ["leaderboard","Ligaoversikt",ChartNoAxesColumn],["cup","Cup",Swords],["profile","Spillerprofil",UserRound],
+    ["leaderboard","Ligaoversikt",ChartNoAxesColumn],["cup","Cup",Swords],["profile","Spillerprofil",UserRound],["room","Romprofil",DoorOpen],
     ["fixtures","Fixtures",CalendarDays],["insights","Ligainnsikt",Sparkles],["players","Spilleranalyse",UserSearch],["prices","Priser",Coins]
   ] as const;
   const sectionStart=menu.findIndex(item=>item[0]==="fixtures");
@@ -60,6 +63,7 @@
       <button title={label} aria-label={label} aria-current={activeView===id?'page':undefined} class:active={activeView===id} onclick={()=>onSelectView(id)}>
         <Icon size={18}/><span>{label}</span>
         {#if id==='cup' && cupBadge}<span class="badge">{cupBadge}</span>{/if}
+        {#if id==='room' && roomBadge}<span class="badge">{roomBadge}</span>{/if}
       </button>
     {/each}
     <button class="rail-toggle" aria-expanded={!compact} title={compact?"Utvid meny":"Trekk inn meny"} aria-label={compact?"Utvid meny":"Trekk inn meny"} onclick={()=>compact=!compact}>

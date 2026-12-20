@@ -16,7 +16,7 @@
   ] as const;
 
   let {
-    currentGw, week, pending, deductHits, favorite, insightsOnly = false, onOpenProfile, currentUser, onUpdateRoomName, children,
+    currentGw, week, pending, deductHits, favorite, insightsOnly = false, onOpenProfile, onOpenRoom, currentUser, onUpdateRoomName, children,
     selectedRoomId = $bindable(null), sortBy = $bindable("month"), selectedMonthKey = $bindable(null),
   }: {
     currentGw: number;
@@ -26,6 +26,7 @@
     insightsOnly?: boolean;
     deductHits: boolean;
     onOpenProfile: (entryId: number) => void;
+    onOpenRoom?: (roomId: string) => void;
     currentUser?: UserContext;
     onUpdateRoomName?: RenameRoom;
     children: Snippet;
@@ -143,7 +144,7 @@
     {#if history.error}<p role="alert">Rundehistorikken er utilgjengelig.</p>{/if}
     <FormTable bind:this={table} {currentGw} {week} {pending} {monthRounds} {deductHits} rooms={rooms.data ?? []} teams={players.data ?? []} history={history.data}
       period={sortBy} busy={rooms.isLoading || players.isLoading} {favorite} {selectedRoomId}
-      {currentUser} {onUpdateRoomName} openTeam={onOpenProfile} />
+      {currentUser} {onUpdateRoomName} openTeam={onOpenProfile} openRoom={onOpenRoom} />
   {/if}
 
   {/if}

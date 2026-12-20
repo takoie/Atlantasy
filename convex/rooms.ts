@@ -1,3 +1,4 @@
+import { deleteRoomProfiles } from "./roomProfile";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAdmin, requireUser } from "./security";
@@ -475,6 +476,7 @@ export const deleteRoom = mutation({
     for (const rs of roomScores) {
       await ctx.db.delete(rs._id);
     }
+    await deleteRoomProfiles(ctx, args.roomId);
 
     return { success: true };
   },

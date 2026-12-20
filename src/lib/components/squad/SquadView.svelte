@@ -15,7 +15,7 @@
   import SquadPlayerSheet from "$lib/components/squad/SquadPlayerSheet.svelte"
   import {tick} from "svelte"
 
-  let {preview=false,currentUser,team,list,history,gw,revision,deduct,favorite=$bindable(),onTeam}:{preview?:boolean;currentUser?:{_id:string;role:string;fplEntryId?:number}|null;team:Team;list:Team[];history:{gw:number;rank:number}[];gw:number;revision:number;deduct:boolean;favorite:number|null;onTeam:(id:number)=>void}=$props()
+  let {preview=false,currentUser,team,list,history,gw,revision,deduct,favorite=$bindable(),onTeam,onRoom}:{preview?:boolean;currentUser?:{_id:string;role:string;fplEntryId?:number}|null;team:Team;list:Team[];history:{gw:number;rank:number}[];gw:number;revision:number;deduct:boolean;favorite:number|null;onTeam:(id:number)=>void;onRoom?:(id:string)=>void}=$props()
   const fetchSquad=useAction(api.fpl.fetchLiveTeamSquad)
   const colors:Record<string,string>={ARS:'#ef5058',AVL:'#ab4670',BOU:'#e74955',BRE:'#fc5359',BHA:'#529efa',BUR:'#ab4462',CHE:'#457af3',CRY:'#527afa',EVE:'#4878df',FUL:'#e8edef',IPS:'#618ae6',LEE:'#f4f7fa',LEI:'#477aea',LIV:'#fa494e',MCI:'#83cef5',MUN:'#ed4546',NEW:'#edeeee',NFO:'#ee414d',SOU:'#f24548',SUN:'#ed5357',TOT:'#eaeef6',WHU:'#aa4761',WOL:'#f9ad39'}
   const positions=['GKP','DEF','MID','FWD']
@@ -89,7 +89,7 @@
     {#if profile?.user?.avatar}<img class="portrait" src={profile.user.avatar} alt=""/>{/if}
     <div class="team">
       <TeamPicker {team} {list} {onTeam}/>
-      <p>{profile?.user?.username??team.managerName} · {team.roomName??"Uten rom"} · #{entry}</p>
+      <p>{profile?.user?.username??team.managerName} · {#if team.roomId && onRoom}{@const roomId=team.roomId}<button class="room-link" onclick={()=>onRoom(roomId)}>{team.roomName}</button>{:else}{team.roomName??"Uten rom"}{/if} · #{entry}</p>
     </div>
     <button class="fav" title={favorite===entry?"Fjern markering":"Marker laget i tabellen"} aria-label="Favorittlag" aria-pressed={favorite===entry} onclick={()=>favorite=favorite===entry?null:entry}><Star size={20} fill={favorite===entry?"currentColor":"none"}/></button>
     <div class="metrics">
@@ -217,6 +217,8 @@
   .identity{margin-bottom:17px}
   .team{min-width:0}
   .team p,.metrics span,small,.formation,.history span{color:var(--muted);font-size:12px}
+  .room-link{color:var(--link)}
+  .room-link:hover{text-decoration:underline}
   .fav{padding:7px;color:var(--muted)}
   .fav:hover,.fav[aria-pressed=true]{color:var(--gold)}
   .metrics{margin-left:auto;gap:clamp(14px,3vw,56px);white-space:nowrap}

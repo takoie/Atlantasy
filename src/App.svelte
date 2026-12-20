@@ -14,6 +14,7 @@
   import WelcomeOnboarding from "$lib/components/WelcomeOnboarding.svelte";
   import NewsSection from "$lib/components/NewsSection.svelte";
   import CupView from "$lib/components/CupView.svelte";
+  import RoomProfile from "$lib/components/room/RoomProfile.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
   import WindowButtons from "$lib/components/WindowButtons.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
@@ -49,7 +50,7 @@
   $effect(()=>{void activeView; if(workspaceBody)workspaceBody.scrollTop=0})
   let profileId=$state<number|null>(null)
   let revision=$state(0)
-  const headings:Record<string,string>={leaderboard:'Ligaoversikt',cup:'Cup',fixtures:'Fixtures',profile:'Spillerprofil',insights:'Ligainnsikt',players:'Spilleranalyse',prices:'Priser'}
+  const headings:Record<string,string>={leaderboard:'Ligaoversikt',cup:'Cup',fixtures:'Fixtures',profile:'Spillerprofil',room:'Romprofil',insights:'Ligainnsikt',players:'Spilleranalyse',prices:'Priser'}
   const profiles=useQuery(api.rooms.getIndividualLeaderboard,()=>activeView==="profile"?{sortBy:"month"}:undefined)
   const ranks=useQuery(api.rooms.getLeagueFunStats,()=>activeView==="profile"?{timeframe:"season"}:undefined)
   let viewed=$derived(profiles.data?.find(t=>t.entryId===profileId)??profiles.data?.[0])
@@ -137,6 +138,13 @@
     activeUserId ? (users.find((u) => u._id === activeUserId) || null) : null
   );
 
+  // Rommet der brukeren har laget sitt. Bare de som har lag i rommet (og administrator) kan innrede.
+  let myTeamRoomId = $derived(fplTeams.find((t) => t.entryId === currentUser?.fplEntryId)?.roomId ?? null);
+  let visitedRoomId = $state<string | null>(null); // null = eget rom
+  let shownRoomId = $derived(visitedRoomId ?? myTeamRoomId ?? currentUser?.roomId ?? rooms[0]?._id ?? null);
+  const challengesQuery = useQuery(api.roomProfile.countChallenges, () =>
+    myTeamRoomId ? { roomId: myTeamRoomId } : undefined);
+
   // Brukerens egne valg ligger på brukeren i Convex, så de huskes til neste gang.
   let favorite = $derived(currentUser?.favoriteEntryId ?? null);
   let compact = $derived(currentUser?.compactMenu ?? false);
@@ -200,6 +208,7 @@
   function handleLogout() {
     activeUserId = null;
     profileId=null;
+    visitedRoomId = null;
     activeSort = "month";
     selectedMonthKey = null;
     activeView = "leaderboard";
@@ -287,6 +296,11 @@
     activeView="profile";
   }
 
+  function handleOpenRoom(roomId: string) {
+    visitedRoomId = roomId;
+    activeView = "room";
+  }
+
   async function handleUpdateRoomName(roomId: string, newName: string, newTag?: string) {
     try {
       await updateRoomMutation.mutate({
@@ -346,6 +360,7 @@
     <Sidebar bind:compact={() => compact, (value) => savePreferences({ compactMenu: value })}
       {activeView}
       {cupBadge}
+      roomBadge={challengesQuery.data ? "Duell" : null}
       onSync={handleRefreshFpl}
       {isSyncing}
       currentGw={settings?.currentGameweek ?? 1}
@@ -354,6 +369,7 @@
       deadlineLabel={nextDeadlineInfo?.name ? (nextDeadlineInfo.name.match(/GW\s*\d+/i)?.[0] || `GW ${settings?.currentGameweek ?? 1}`) : `GW ${settings?.currentGameweek ?? 1}`}
       onSelectView={(view) => {
         if(view==="profile")profileId=currentUser?.fplEntryId??favorite??profileId;
+        if (view === "room") visitedRoomId = null;
         activeView = view;
         selectedRoomId = null;
       }}
@@ -383,6 +399,7 @@
           bind:selectedRoomId
           {currentUser} onUpdateRoomName={handleUpdateRoomName}
           onOpenProfile={handleOpenProfile}
+          onOpenRoom={handleOpenRoom}
         >
           {#if communityEnabled && (roomWinner || soloWinner)}
             <WallOfFameBanner
@@ -403,9 +420,17 @@
       {:else if activeView==="profile"}
         {#if viewed}
           <SquadView {currentUser} team={viewed} list={profiles.data??[]} history={ranks.data?.rankGraph?.find(r=>r.entryId===viewed?.entryId)?.points??[]}
-            gw={settings?.currentGameweek??1} deduct={settings?.deductTransferHits??true} {revision} bind:favorite={() => favorite, (entryId) => savePreferences({ favoriteEntryId: entryId ?? null })} onTeam={handleOpenProfile}/>
+            gw={settings?.currentGameweek??1} deduct={settings?.deductTransferHits??true} {revision} bind:favorite={() => favorite, (entryId) => savePreferences({ favoriteEntryId: entryId ?? null })} onTeam={handleOpenProfile} onRoom={handleOpenRoom}/>
         {:else}
           <p>{profiles.isLoading?'Henter lag …':'Ingen lag tilgjengelig.'}</p>
+        {/if}
+      {:else if activeView === "room"}
+        {#if shownRoomId}
+          <RoomProfile roomId={shownRoomId} {rooms} myRoomId={myTeamRoomId} userId={currentUser._id}
+            canEdit={currentUser.role === "admin" || shownRoomId === myTeamRoomId}
+            onRoom={handleOpenRoom} openTeam={handleOpenProfile} />
+        {:else}
+          <p>{roomsQuery.isLoading ? "Henter rommet …" : "Ingen rom tilgjengelig."}</p>
         {/if}
       <!-- 3. Cup & Playoffs (Double Elimination) -->
       {:else if activeView === "fixtures"}

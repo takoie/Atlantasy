@@ -6,6 +6,15 @@
   let {profile,stats}:{profile:Profile;stats:boolean}=$props()
   let ranks=$derived(profile.history.filter(h=>h.leagueRank!=null))
   let peak=$derived(Math.max(1,...profile.history.map(h=>h.points)))
+  const number=new Intl.NumberFormat("nb-NO")
+  let trophies=$derived([
+    ...profile.cupTrophies.map(t=>({shape:"cup" as const,place:t.place,date:t.date??0,title:"Cupen",line:(t.season?t.cupName.replace(t.season,""):t.cupName).trim(),detail:t.season??""})),
+    ...profile.monthlyTrophies.map(t=>({
+      shape:t.category==="room"?"room" as const:"manager" as const,place:t.place,date:t.date,
+      title:t.category==="room"?"Månedens rom":"Månedens manager",
+      line:t.monthName,detail:number.format(t.score)+" p",room:t.roomName,
+    })),
+  ])
   let size=$derived(Math.max(1,profile.leagueSize-1))
 </script>
 
@@ -44,7 +53,7 @@
     {:else}<p>Grafen vises etter to runder med plassering.</p>{/if}
   </article>
 {:else}
-  <TrophyCabinet {profile}/>
+  <TrophyCabinet {trophies} empty="Topp 3 i cupen eller i en måned gir en pokal her."/>
 {/if}
 
 <style>

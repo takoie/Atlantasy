@@ -1,3 +1,4 @@
+import { deleteRoomProfiles } from "./roomProfile";
 import { defaultAvatar } from "./avatars";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
@@ -352,6 +353,8 @@ export const startNewSeason = mutation({
     if (settings) {
       await ctx.db.patch(settings._id, {
         currentGameweek: 1,
+        nextGw: undefined,
+        nextDeadlineAt: undefined,
         lastSyncedAt: Date.now(),
       });
     }
@@ -418,6 +421,8 @@ export const wipeAllPreseededData = mutation({
     for (const ma of monthlyAwards) {
       await ctx.db.delete(ma._id);
     }
+
+    await deleteRoomProfiles(ctx);
 
     // 7. Slett alle runderesultater
     const roomScores = await ctx.db.query("room_gameweek_scores").collect();

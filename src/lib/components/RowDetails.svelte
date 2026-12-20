@@ -7,12 +7,13 @@
   import type {FunctionReturnType} from "convex/server";
   import type {api} from "../../../convex/_generated/api";
 
-  let {room, team, openTeam, currentUser, onUpdateRoomName, currentGw, upcoming, deductHits, visible, form}: {
+  let {room, team, openTeam, openRoom, currentUser, onUpdateRoomName, currentGw, upcoming, deductHits, visible, form}: {
     room: FunctionReturnType<typeof api.rooms.getLeaderboard>[number] | null;
     team: FunctionReturnType<typeof api.rooms.getIndividualLeaderboard>[number] | null;
     currentUser?: UserContext;
     onUpdateRoomName?: RenameRoom;
     openTeam:(id:number)=>void;
+    openRoom?:(id:string)=>void;
     upcoming:boolean;
     deductHits:boolean;
     currentGw:number;
@@ -66,6 +67,7 @@
     <div class="switches">
       <button aria-pressed={!rounds} onclick={()=>rounds=false}>Lag i rommet ({room.teamCount})</button>
       <button aria-pressed={rounds} onclick={()=>rounds=true}>Månedens runder</button>
+      {#if openRoom}<button class="profile-link" onclick={()=>openRoom(room._id)}>Besøk klubbrommet <ArrowUpRight size={15}/></button>{/if}
     </div>
     {#if rounds}
       {#each room.monthBreakdown as round}
@@ -117,7 +119,7 @@
   .line{width:100%;text-align:left;border-top:1px solid var(--edge);padding:8px 2px}
   .line>b{min-width:22px;text-align:center;color:var(--muted)}
   .line .counts{background:var(--wash);color:var(--link);border-radius:6px;line-height:22px}
-  .line strong,.profile-link{margin-left:auto;color:var(--link)}
+  .line strong,button.profile-link{margin-left:auto;color:var(--link)}
   .line span:first-of-type,.line button{color:var(--ink)}
   .line button:hover{color:var(--link)}
   small{display:block;font-size:11px;color:var(--muted)}

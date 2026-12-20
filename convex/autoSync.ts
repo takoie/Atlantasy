@@ -17,6 +17,8 @@ export const getState = internalQuery({
       enabled: s.autoSyncEnabled,
       wakeAt: s.autoSyncWakeAt ?? 0,
       gw: s.autoSyncGw ?? null,
+      nextGw: s.nextGw ?? null,
+      nextDeadlineAt: s.nextDeadlineAt ?? null,
       stage: s.autoSyncStage ?? null,
     };
   },
@@ -29,6 +31,8 @@ export const saveState = internalMutation({
       v.union(v.literal("provisional"), v.literal("final"), v.literal("morning"))
     ),
     wakeAt: v.optional(v.number()),
+    nextGw: v.optional(v.number()),
+    nextDeadlineAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const s = await ctx.db.query("league_settings").first();
@@ -38,6 +42,8 @@ export const saveState = internalMutation({
       ...(args.gw !== undefined && { autoSyncGw: args.gw }),
       ...(args.stage !== undefined && { autoSyncStage: args.stage }),
       ...(args.wakeAt !== undefined && { autoSyncWakeAt: args.wakeAt }),
+      ...(args.nextGw !== undefined && { nextGw: args.nextGw }),
+      ...(args.nextDeadlineAt !== undefined && { nextDeadlineAt: args.nextDeadlineAt }),
     });
     return null;
   },
@@ -69,6 +75,11 @@ export const tick = internalAction({
       const nextDeadline = next?.deadline_time ? Date.parse(next.deadline_time) : NaN;
       // Når neste runde starter, eller om en dag hvis vi ikke vet det (sesongslutt).
       const sleepUntilNextRound = Number.isNaN(nextDeadline) ? now + DAY_MS : nextDeadline;
+
+      // Duellene mellom rommene må vite hvilken runde som er den neste, og når den låses.
+      if (next && !Number.isNaN(nextDeadline) && (next.id !== state.nextGw || nextDeadline !== state.nextDeadlineAt)) {
+        await ctx.runMutation(internal.autoSync.saveState, { nextGw: next.id, nextDeadlineAt: nextDeadline });
+      }
 
       if (!current) {
         // Før sesongstart: ingenting å synke før første runde har startet.

@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { designValidator, greetingValidator } from "./roomDesign";
 
 export const themeValidator = v.union(v.literal("green"), v.literal("blue"), v.literal("light"));
 
@@ -146,7 +147,47 @@ export default defineSchema({
     awardedAt: v.number(),
   })
     .index("by_entryId", ["entryId"])
+    .index("by_roomId", ["roomId"])
     .index("by_monthKey", ["monthKey"]),
+
+  // Romprofilen: hvordan rommet er innredet. Rom uten rad vises med standardinnredningen.
+  room_designs: defineTable({
+    roomId: v.id("rooms"),
+    design: designValidator,
+    updatedBy: v.id("users"),
+    updatedAt: v.number(),
+  }).index("by_roomId", ["roomId"]),
+
+  // Gjesteboka. Høyst én hilsen per bruker og rom.
+  room_greetings: defineTable({
+    toRoomId: v.id("rooms"),
+    userId: v.id("users"),
+    kind: greetingValidator,
+    createdAt: v.number(),
+  })
+    .index("by_toRoomId", ["toRoomId"])
+    .index("by_userId_and_toRoomId", ["userId", "toRoomId"]),
+
+  // Dueller mellom to rom i én runde. Resultatet leses fra room_gameweek_scores.
+  room_duels: defineTable({
+    challengerRoomId: v.id("rooms"),
+    opponentRoomId: v.id("rooms"),
+    gameweek: v.number(),
+    status: v.union(v.literal("pending"), v.literal("accepted"), v.literal("declined")),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_challengerRoomId", ["challengerRoomId"])
+    .index("by_opponentRoomId", ["opponentRoomId"]),
+
+  // Stemmene på månedens fineste rom. Én per bruker og måned.
+  room_votes: defineTable({
+    monthKey: v.string(),
+    userId: v.id("users"),
+    roomId: v.id("rooms"),
+  })
+    .index("by_monthKey", ["monthKey"])
+    .index("by_monthKey_and_userId", ["monthKey", "userId"]),
 
   // Tidsbegrensede invitasjonskoder
   invite_codes: defineTable({
@@ -212,6 +253,8 @@ export default defineSchema({
       v.union(v.literal("provisional"), v.literal("final"), v.literal("morning"))
     ),                                     // høyeste utførte steg for den runden
     autoSyncWakeAt: v.optional(v.number()), // cronen gjør ingenting før dette tidspunktet (ms)
+    nextGw: v.optional(v.number()),         // neste runde som ikke har startet, og fristen dens (ms)
+    nextDeadlineAt: v.optional(v.number()),
     // Overstyringer av rundevinner og ledende rom:
     overrideRoundWinnerEntryId: v.optional(v.number()),
     overrideRoundWinnerName: v.optional(v.string()),

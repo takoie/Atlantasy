@@ -10,7 +10,7 @@
   type Teams = FunctionReturnType<typeof api.rooms.getIndividualLeaderboard>;
   type History = FunctionReturnType<typeof api.rooms.getLeagueFunStats>;
 
-  let {currentGw, week = currentGw, pending = false, monthRounds = [], deductHits = true, rooms, teams, history, period, busy, favorite, selectedRoomId, openTeam, currentUser, onUpdateRoomName}: {
+  let {currentGw, week = currentGw, pending = false, monthRounds = [], deductHits = true, rooms, teams, history, period, busy, favorite, selectedRoomId, openTeam, openRoom, currentUser, onUpdateRoomName}: {
     currentGw: number;
     week?: number;
     pending?: boolean;
@@ -24,6 +24,7 @@
     favorite?: number | null;
     selectedRoomId?: string | null;
     openTeam: (id: number) => void;
+    openRoom?: (id: string) => void;
     currentUser?: UserContext;
     onUpdateRoomName?: RenameRoom;
   } = $props();
@@ -144,7 +145,7 @@
           <span class="avg">{fmt(row.avg)}</span><strong class="num" title={team && deductHits && team.currentGwTransfersCost ? "Byttekostnad denne runden: −"+team.currentGwTransfersCost+" p" : undefined}>{fmt(row.total)}</strong>
         </button>
         {#if expanded===id}
-          <RowDetails {room} {team} {openTeam} {currentUser} {onUpdateRoomName} {upcoming}
+          <RowDetails {room} {team} {openTeam} {openRoom} {currentUser} {onUpdateRoomName} {upcoming}
             {visible} form={row.form} currentGw={upcoming?week:currentGw} {deductHits}/>
         {/if}
       {:else}
