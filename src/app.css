@@ -112,6 +112,7 @@ select option { background: var(--surface); color:var(--ink); }
 .brand-lockup img { width:42px; height:42px }
 .brand-lockup span { font-size:11px; color:var(--link); letter-spacing:.7px }
 .titlebar-drag-region { background:var(--app-bg-elev) }
+.login-bar { position:fixed;inset:0 0 auto;height:40px;z-index:60;background:transparent }
 .welcome-screen { background:radial-gradient(ellipse at top,var(--glow),var(--app-bg) 70%) }
 .welcome-screen .brand-lockup { font-size:28px; margin-bottom:22px }
 .welcome-screen .brand-lockup svg { width:52px; height:52px }

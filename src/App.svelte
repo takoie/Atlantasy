@@ -15,6 +15,7 @@
   import NewsSection from "$lib/components/NewsSection.svelte";
   import CupView from "$lib/components/CupView.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
+  import WindowButtons from "$lib/components/WindowButtons.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import UpdateToast from "$lib/components/UpdateToast.svelte";
   import LicensesModal from "$lib/components/LicensesModal.svelte";
@@ -297,6 +298,10 @@
   class="flex flex-col h-screen w-screen text-[#E2E8F0] overflow-hidden font-sans select-none"
 >
   <!-- Velkomstside for registrering & Innlogging (Låst uten gjestemodus) -->
+  {#if checkingUser || showOnboarding || !activeUserId || !currentUser}
+    <!-- Uten topplinjen må vinduet likevel kunne flyttes og lukkes. -->
+    <div class="login-bar titlebar-drag-region" data-tauri-drag-region><WindowButtons /></div>
+  {/if}
   {#if checkingUser}
     <div class="grid h-full place-content-center text-center gap-4" role="status">
       {#if connectionProblem}

@@ -57,6 +57,7 @@
     "windows": {
       "nsis": {
         "installMode": "both",
+        "installerIcon": "icons/icon.ico",
         "languages": ["Norwegian", "English"],
         "displayLanguageSelector": true,
         "installerHooks": "windows/hooks.nsi"
